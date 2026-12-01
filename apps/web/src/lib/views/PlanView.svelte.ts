@@ -1,4 +1,4 @@
-import { DateRange, ExhaustiveCheck, LocalDate, type Task } from "@aplomb/core";
+import { DateRange, ExhaustiveCheck, LocalDate, UndoLabel, type Task } from "@aplomb/core";
 import { SortableBoard, type DropTarget } from "#lib/dnd/SortableBoard.ts";
 import type { AppRuntime } from "#lib/runtime/AppRuntime.svelte.ts";
 
@@ -68,12 +68,19 @@ export class PlanView {
     }
   }
 
+  /** Moving to another day or the pool is undoable (toast); reordering within a list is not worth a toast. */
   #drop(target: DropTarget): void {
+    const task = this.#rt.ws.tasks.get(target.itemId);
+    if (!task) return;
     const day = LocalDate.tryParse(target.zoneId);
-    this.#rt.ws.tasks.drop(target.itemId, {
-      destination: day ? { kind: "day", day } : { kind: "pool" },
-      beforeId: target.beforeId,
-      afterId: target.afterId,
-    });
+    const move = () =>
+      this.#rt.ws.tasks.drop(task.id, {
+        destination: day ? { kind: "day", day } : { kind: "pool" },
+        beforeId: target.beforeId,
+        afterId: target.afterId,
+      });
+    const sameList = day ? task.placement.isOn(day) : task.isInPool();
+    if (sameList) move();
+    else this.#rt.perform(UndoLabel.TaskMoved, task.title, move);
   }
 }

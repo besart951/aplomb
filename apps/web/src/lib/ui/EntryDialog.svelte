@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { LocalDate, type TimeEntry } from "@aplomb/core";
+  import { LocalDate, UndoLabel, type TimeEntry } from "@aplomb/core";
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import Modal from "./Modal.svelte";
 
@@ -53,8 +53,11 @@
   }
 
   function remove(): void {
-    if (entry) rt.ws.tracking.removeEntry(entry.id);
+    const current = entry;
     modal?.close();
+    if (!current) return;
+    const title = rt.ws.tasks.get(current.taskId)?.title ?? "—";
+    rt.perform(UndoLabel.EntryDeleted, title, () => rt.ws.tracking.removeEntry(current.id));
   }
 </script>
 

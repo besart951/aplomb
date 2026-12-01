@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Locale, type SettingsSnapshot, type Weekday } from "@aplomb/core";
   import { RuntimeContext } from "#lib/runtime/context.ts";
+  import { ThemeChoice } from "#lib/runtime/ThemeController.svelte.ts";
 
   const rt = RuntimeContext.get();
   const t = rt.i18n.t.bind(rt.i18n);
@@ -42,6 +43,24 @@
         <option value={Locale.De}>Deutsch</option>
       </select>
     </label>
+
+    <fieldset class="text-sm">
+      <legend class="mb-2">{t("theme.label")}</legend>
+      <div class="inline-flex rounded-md border border-seam p-0.5">
+        {#each [ThemeChoice.System, ThemeChoice.Light, ThemeChoice.Dark] as choice (choice)}
+          <label class="cursor-pointer rounded-sm px-3 py-1.5 text-ash has-checked:bg-raised has-checked:text-bone has-focus-visible:outline-2 has-focus-visible:outline-plumb">
+            <input type="radio" name="theme" value={choice} checked={rt.theme.choice === choice} onchange={() => rt.theme.set(choice)} class="sr-only" />
+            {choice === ThemeChoice.System
+              ? t("theme.systemCurrent", {
+                  scheme: (rt.theme.systemDark ? t("theme.dark") : t("theme.light")).toLocaleLowerCase(rt.i18n.locale),
+                })
+              : choice === ThemeChoice.Light
+                ? t("theme.light")
+                : t("theme.dark")}
+          </label>
+        {/each}
+      </div>
+    </fieldset>
 
     <fieldset class="text-sm">
       <legend class="mb-2">{t("settings.workdays")}</legend>

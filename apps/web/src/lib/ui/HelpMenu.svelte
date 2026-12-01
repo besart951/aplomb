@@ -3,6 +3,7 @@
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import Modal from "./Modal.svelte";
 
+  const { onshortcuts }: { onshortcuts: () => void } = $props();
   const rt = RuntimeContext.get();
   const t = rt.i18n.t.bind(rt.i18n);
 
@@ -81,6 +82,11 @@
     <li><button type="button" class="menu-item" onclick={openRoadmap}>{t("help.roadmap")}</button></li>
     <li><button type="button" class="menu-item" onclick={() => openForm(FeedbackKind.Bug)}>{t("help.bug")}</button></li>
     <li><button type="button" class="menu-item" onclick={openMessages}>{t("help.messages")}</button></li>
+    <li>
+      <button type="button" class="menu-item" onclick={() => { hideMenu(); onshortcuts(); }}>
+        {t("shortcuts.title")} <kbd class="ml-auto font-sans text-xs text-dim">?</kbd>
+      </button>
+    </li>
   </ul>
 </div>
 
@@ -159,5 +165,6 @@
     position-area: block-start span-inline-start;
     position-try-fallbacks: flip-block;
     margin-block-end: 8px;
+    transform-origin: bottom right;
   }
 </style>

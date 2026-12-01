@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { QuestCard } from "@aplomb/core";
+  import { UndoLabel, type QuestCard } from "@aplomb/core";
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import { QuestsView, QuestTab } from "#lib/views/QuestsView.svelte.ts";
   import QuestForm from "#lib/ui/QuestForm.svelte";
@@ -70,7 +70,12 @@
 
 {#snippet card(c: QuestCard, sortable: boolean)}
   {@const color = c.quest.color.value}
-  <li data-item={c.quest.id} data-label={c.quest.title} class="rounded-md border border-seam bg-slate p-4" style:border-top-color={color}>
+  <li
+    data-item={c.quest.id}
+    data-label={c.quest.title}
+    class="rounded-md border border-seam bg-slate p-4 transition-[border-color,box-shadow,translate] duration-200 hover:border-dim hover:shadow-[0_6px_20px_light-dark(rgb(23_25_30/0.08),rgb(0_0_0/0.3))] motion-safe:hover:-translate-y-px"
+    style:border-top-color={color}
+  >
     <div class="flex items-start gap-3">
       {#if sortable}
         <button type="button" data-handle class="cursor-grab touch-none px-0.5 text-dim select-none hover:text-bone" aria-label={t("quests.reorder", { title: c.quest.title })}>⋮⋮</button>
@@ -96,7 +101,7 @@
     </div>
     <div class="mt-3 flex justify-end">
       {#if c.quest.isActive()}
-        <button type="button" onclick={() => rt.ws.quests.complete(c.quest.id)} class="text-sm text-ash hover:text-bone">{t("quests.complete")}</button>
+        <button type="button" onclick={() => rt.perform(UndoLabel.QuestCompleted, c.quest.title, () => rt.ws.quests.complete(c.quest.id))} class="text-sm text-ash hover:text-bone">{t("quests.complete")}</button>
       {:else}
         <button
           type="button"

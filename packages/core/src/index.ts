@@ -47,4 +47,5 @@ export * from "./application/NoteService.ts";
 export * from "./application/RecurringService.ts";
 export * from "./application/SettingsService.ts";
 export * from "./application/InsightsService.ts";
+export * from "./application/UndoHistory.ts";
 export * from "./application/Workspace.ts";

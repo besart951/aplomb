@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import type { Task } from "@aplomb/core";
+  import { UndoLabel, type Task } from "@aplomb/core";
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import QuestBadge from "./QuestBadge.svelte";
 
@@ -42,17 +42,25 @@
   }
 
   function move(kind: "pool" | "today"): void {
-    rt.ws.tasks.drop(task.id, {
-      destination: kind === "pool" ? { kind: "pool" } : { kind: "day", day: rt.today },
-      beforeId: null,
-      afterId: null,
-    });
     closeMenu();
+    rt.perform(UndoLabel.TaskMoved, task.title, () =>
+      rt.ws.tasks.drop(task.id, {
+        destination: kind === "pool" ? { kind: "pool" } : { kind: "day", day: rt.today },
+        beforeId: null,
+        afterId: null,
+      }),
+    );
   }
 
   function remove(): void {
     closeMenu();
-    rt.ws.tasks.remove(task.id);
+    rt.perform(UndoLabel.TaskDeleted, task.title, () => rt.ws.tasks.remove(task.id));
+  }
+
+  /** Completing is undoable from a toast; reopening is the checkbox itself. */
+  function toggle(): void {
+    if (task.isDone()) rt.ws.tasks.reopen(task.id);
+    else rt.perform(UndoLabel.TaskCompleted, task.title, () => rt.ws.tasks.complete(task.id));
   }
 
   const ageLabel = $derived(rt.i18n.poolAge(days));
@@ -61,7 +69,7 @@
 
 <div
   class={[
-    "group grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-transparent bg-slate px-2",
+    "group grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-transparent bg-slate px-2 transition-[background-color,border-color,opacity] duration-150 hover:border-seam",
     compact ? "py-1.5" : "py-2",
     running && "border-plumb/40",
     task.isDone() && "opacity-55",
@@ -84,7 +92,7 @@
   <input
     type="checkbox"
     checked={task.isDone()}
-    onchange={() => rt.ws.tasks.toggle(task.id)}
+    onchange={toggle}
     aria-label={task.isDone() ? t("task.reopen", { title: task.title }) : t("task.complete", { title: task.title })}
     class="size-4 rounded-sm"
   />
@@ -198,6 +206,7 @@
 
 <style>
   .task-menu {
+    transform-origin: top right;
     position-area: block-end span-inline-start;
     position-try-fallbacks: flip-block, flip-inline;
     margin-block-start: 4px;

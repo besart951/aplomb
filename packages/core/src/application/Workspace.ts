@@ -14,6 +14,7 @@ import { Repositories } from "./Repositories.ts";
 import { SettingsService } from "./SettingsService.ts";
 import { TaskService } from "./TaskService.ts";
 import { TrackingService } from "./TrackingService.ts";
+import { UndoHistory } from "./UndoHistory.ts";
 
 export interface WorkspaceDeps {
   readonly clock: Clock;
@@ -36,6 +37,7 @@ export class Workspace {
   readonly notes: NoteService;
   readonly recurring: RecurringService;
   readonly insights: InsightsService;
+  readonly undo: UndoHistory;
 
   constructor(deps: WorkspaceDeps) {
     this.store = new RecordStore(new HybridClock(deps.clock, deps.deviceId));
@@ -58,6 +60,7 @@ export class Workspace {
     this.notes = new NoteService(this.context);
     this.recurring = new RecurringService(this.context);
     this.insights = new InsightsService(this.context, this.quests, this.tasks, this.settings);
+    this.undo = new UndoHistory(this.store);
   }
 
   /** Daily housekeeping: roll unfinished days into the pool, create recurring tasks, resolve timers. */

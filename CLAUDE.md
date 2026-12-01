@@ -21,7 +21,7 @@ Aplomb is a local-first task and time system. Read `docs/requirements.csv` for t
 
 9. No TypeScript parameter properties or enums (erasable syntax only); use explicit fields and `as const` objects.
 
-Patterns in use (see https://refactoring.guru/design-patterns): **State** (focus timer), **Observer** (`RecordStore.changes` → persistence, sync outbox, UI), **Strategy** (`QueueStrategy` for the focus queue), **Repository** + **Data Mapper** (`EntityRepository` + mappers), **Facade** (`Workspace` and one application service per module), **Flyweight** (stateless timer states), **Adapter** (IndexedDB/HTTP/Postgres in the apps).
+Patterns in use (see https://refactoring.guru/design-patterns): **State** (focus timer), **Command** (`UndoHistory` records each user action with the previous record states and reverts it – undo toasts and Ctrl/Cmd+Z instead of confirmation dialogs), **Observer** (`RecordStore.changes` → persistence, sync outbox, UI), **Strategy** (`QueueStrategy` for the focus queue), **Repository** + **Data Mapper** (`EntityRepository` + mappers), **Facade** (`Workspace` and one application service per module), **Flyweight** (stateless timer states), **Adapter** (IndexedDB/HTTP/Postgres in the apps).
 
 ## Review checklist (every PR)
 
@@ -38,6 +38,9 @@ Review the diff against https://refactoring.guru/refactoring and the patterns ca
 - Svelte 5 runes. Reactive view models are classes in `*.svelte.ts` with `$state` fields.
 - Tailwind 4 with the tokens in `apps/web/src/app.css`. Brand: background `#0E0F12`, text `#F4F1EA`, accent plumb-gold `#E8B04B` (primary actions only); quest colours are user-chosen.
 - Every UI string goes through the i18n catalog (EN and DE).
+- Colours are `light-dark()` tokens; never hard-code a colour that only works in one scheme. The theme switch writes `<meta name="color-scheme">`.
+- Motion uses the tokens in `app.css` (`--duration-*`, `--ease-*`): ~90–140 ms for hover/press, ~200 ms for enter, faster exits. Animate only `opacity`/`transform` properties, and keep spatial motion inside `prefers-reduced-motion: no-preference`.
+- Reversible actions (delete, complete, move to another day) go through `runtime.perform(...)` so they get an undo toast; keep confirmation dialogs for irreversible ones (sign-out with data removal).
 
 <!--VITE PLUS START-->
 

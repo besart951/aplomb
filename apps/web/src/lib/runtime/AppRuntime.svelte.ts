@@ -7,15 +7,21 @@ import {
   type User,
 } from "@aplomb/client";
 import {
+  ExhaustiveCheck,
   SystemCalendar,
   SystemClock,
+  UndoLabel,
   UuidGenerator,
   type LocalDate,
+  type UndoEntry,
   type Workspace,
 } from "@aplomb/core";
+import type { MessageKey } from "../i18n/en.ts";
 import { I18n } from "../i18n/I18n.svelte.ts";
 import { ApiBaseUrl } from "./ApiBaseUrl.ts";
 import { DesktopUpdater } from "./DesktopUpdater.svelte.ts";
+import { ThemeController } from "./ThemeController.svelte.ts";
+import { ToastCenter } from "./ToastCenter.svelte.ts";
 
 /**
  * Reactive bridge between the framework-free domain and Svelte. Every store
@@ -27,6 +33,8 @@ export class AppRuntime {
 
   readonly i18n = new I18n();
   readonly updater = new DesktopUpdater();
+  readonly theme = new ThemeController();
+  readonly toasts = new ToastCenter();
   readonly server: ApiBaseUrl;
   readonly app: ClientApp;
   revision = $state(0);
@@ -92,6 +100,39 @@ export class AppRuntime {
     void this.revision;
     void this.now;
     return compute();
+  }
+
+  /** Runs a reversible user action and offers "Undo" in a toast (instead of a confirmation dialog). */
+  perform<T>(label: UndoLabel, subject: string, action: () => T): T {
+    const result = this.ws.undo.record(label, subject, action);
+    const entry = this.ws.undo.latest;
+    if (entry) this.toasts.show(this.i18n.t(AppRuntime.#messageKey(label), { subject }), entry);
+    return result;
+  }
+
+  /** Undoes the latest action (Ctrl/Cmd+Z or the toast button). */
+  undo(entryId?: number): void {
+    const entry: UndoEntry | undefined = this.ws.undo.undo(entryId);
+    if (!entry) return;
+    this.toasts.dismissUndo(entry.id);
+    this.toasts.show(this.i18n.t("toast.undone", { subject: entry.subject }));
+  }
+
+  static #messageKey(label: UndoLabel): MessageKey {
+    switch (label) {
+      case UndoLabel.TaskDeleted:
+        return "toast.taskDeleted";
+      case UndoLabel.TaskCompleted:
+        return "toast.taskCompleted";
+      case UndoLabel.TaskMoved:
+        return "toast.taskMoved";
+      case UndoLabel.QuestCompleted:
+        return "toast.questCompleted";
+      case UndoLabel.EntryDeleted:
+        return "toast.entryDeleted";
+      default:
+        return ExhaustiveCheck.never(label);
+    }
   }
 
   /** Polite screen-reader message (delayed so focus changes do not swallow it). */

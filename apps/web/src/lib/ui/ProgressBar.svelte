@@ -11,5 +11,8 @@
   aria-valuenow={Math.round(Math.min(value, max))}
   class="h-1.5 w-full overflow-hidden rounded-full bg-seam"
 >
-  <div class="h-full rounded-full bg-plumb" style:width={`${ratio * 100}%`}></div>
+  <div
+    class="h-full rounded-full bg-plumb transition-[width] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none"
+    style:width={`${ratio * 100}%`}
+  ></div>
 </div>

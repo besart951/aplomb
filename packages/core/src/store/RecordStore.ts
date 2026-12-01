@@ -9,6 +9,13 @@ export const ChangeOrigin = {
 } as const;
 export type ChangeOrigin = (typeof ChangeOrigin)[keyof typeof ChangeOrigin];
 
+/** A local write about to happen, with the record it replaces (for undo). */
+export interface RecordWrite {
+  readonly collection: CollectionName;
+  readonly id: string;
+  readonly previous: StoredRecord | undefined;
+}
+
 export interface RecordChange {
   readonly origin: ChangeOrigin;
   readonly records: readonly StoredRecord[];
@@ -21,6 +28,7 @@ export interface RecordChange {
  */
 export class RecordStore {
   readonly changes = new Emitter<RecordChange>();
+  readonly writes = new Emitter<RecordWrite>();
   readonly #hlc: HybridClock;
   readonly #data = new Map<CollectionName, Map<string, StoredRecord>>();
   #capturing: StoredRecord[] | null = null;
@@ -111,6 +119,11 @@ export class RecordStore {
   }
 
   #writeLocal(record: StoredRecord): void {
+    this.writes.emit({
+      collection: record.collection,
+      id: record.id,
+      previous: this.#bucket(record.collection).get(record.id),
+    });
     this.#bucket(record.collection).set(record.id, record);
     if (this.#capturing) this.#capturing.push(record);
     else this.changes.emit({ origin: ChangeOrigin.Local, records: [record] });
