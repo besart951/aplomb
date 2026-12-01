@@ -21,6 +21,7 @@ import { I18n } from "../i18n/I18n.svelte.ts";
 import { ApiBaseUrl } from "./ApiBaseUrl.ts";
 import { DesktopUpdater } from "./DesktopUpdater.svelte.ts";
 import { ThemeController } from "./ThemeController.svelte.ts";
+import { DailyGoalBoard } from "#lib/goals/DailyGoalBoard.svelte.ts";
 import { ToastCenter } from "./ToastCenter.svelte.ts";
 
 /**
@@ -35,6 +36,7 @@ export class AppRuntime {
   readonly updater = new DesktopUpdater();
   readonly theme = new ThemeController();
   readonly toasts = new ToastCenter();
+  readonly dailyGoals = new DailyGoalBoard(this);
   readonly server: ApiBaseUrl;
   readonly app: ClientApp;
   revision = $state(0);

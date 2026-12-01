@@ -467,3 +467,62 @@ dialog[open]:where(:not([data-closing]))::backdrop {
     background-color: var(--color-slate);
   }
 }
+
+/* ---------- Daily minimums: green when reached, red when the day ended without it ---------- */
+/* Never colour alone: every marked element also carries an icon and a text label (GoalChip). */
+[data-goal] {
+  --goal: var(--color-dim);
+}
+
+[data-goal="met"] {
+  --goal: var(--color-success);
+}
+
+[data-goal="missed"] {
+  --goal: var(--color-alert);
+}
+
+.goal-chip {
+  border-color: color-mix(in oklab, var(--goal, var(--color-seam)) 45%, transparent);
+  background: color-mix(in oklab, var(--goal, transparent) 12%, transparent);
+  color: var(--color-bone);
+
+  & .goal-icon {
+    color: var(--goal, var(--color-ash));
+    font-weight: 600;
+  }
+
+  &[data-goal="pending"] {
+    border-color: var(--color-seam);
+    background: transparent;
+  }
+}
+
+/* Compact marker inside a task row: just the icon in the verdict colour. */
+.goal-mark .goal-icon {
+  color: var(--goal);
+  font-weight: 600;
+}
+
+/* Task rows and quest cards take on the verdict as a tinted surface and border. */
+.goal-surface:is([data-goal="met"], [data-goal="missed"]) {
+  border-color: color-mix(in oklab, var(--goal) 55%, transparent);
+  background-color: color-mix(in oklab, var(--goal) 10%, var(--color-slate));
+
+  &:is(:hover, :focus-within) {
+    background-color: color-mix(in oklab, var(--goal) 16%, var(--color-slate));
+  }
+}
+
+@media (forced-colors: active) {
+  .goal-surface[data-goal="met"],
+  .goal-surface[data-goal="missed"],
+  .goal-chip[data-goal] {
+    border: 2px solid CanvasText;
+  }
+
+  .goal-surface[data-goal="missed"],
+  .goal-chip[data-goal="missed"] {
+    border-style: dashed;
+  }
+}

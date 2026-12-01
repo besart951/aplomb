@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { UndoLabel, type Task } from "@aplomb/core";
+  import { DayVerdict, UndoLabel, type Task } from "@aplomb/core";
+  import GoalChip from "#lib/goals/GoalChip.svelte";
+  import { VerdictView } from "#lib/goals/VerdictView.ts";
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import QuestBadge from "./QuestBadge.svelte";
 
@@ -15,6 +17,11 @@
   const tracked = $derived(rt.live(() => rt.ws.tracking.tracker.trackedFor(task.id)));
   const running = $derived(rt.live(() => rt.ws.tracking.tracker.isRunningFor(task.id)));
   const days = $derived(task.daysInPool(rt.today));
+  /** The quest's daily minimum on the task's day: the row turns green once reached, red once missed. */
+  const goal = $derived(
+    task.questId && !task.isInPool() ? rt.dailyGoals.status(task.questId, task.placement.date) : null,
+  );
+  const verdict = $derived(goal?.verdict ?? DayVerdict.None);
   const menuId = $derived(`task-menu-${task.id.replace(/[^\w-]/g, "")}`);
   const anchor = $derived(`--${menuId}`);
 
@@ -72,8 +79,10 @@
     compact ? "py-1.5" : "py-2",
     running && "running-laser",
     task.isDone() && "is-done",
+    "goal-surface",
     "has-[[data-handle]:focus-visible]:outline has-[[data-handle]:focus-visible]:outline-2 has-[[data-handle]:focus-visible]:outline-plumb",
   ]}
+  data-goal={VerdictView.attribute(verdict)}
 >
   <button
     type="button"
@@ -141,6 +150,9 @@
   </div>
 
   <div class="flex items-center gap-1">
+    {#if goal && verdict !== DayVerdict.None}
+      <GoalChip status={goal} name={quest?.title} iconOnly />
+    {/if}
     {#if !tracked.isZero()}
       <span class={["numerals text-xs", running ? "text-plumb" : "text-ash"]}>{tracked.toStopwatch()}</span>
     {/if}

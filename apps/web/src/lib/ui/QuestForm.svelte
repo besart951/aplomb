@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AppErrorKind, ExhaustiveCheck, type AppError, type Quest } from "@aplomb/core";
+  import { AppErrorKind, Duration, ExhaustiveCheck, type AppError, type Quest } from "@aplomb/core";
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import Modal from "./Modal.svelte";
   import { QuestColors } from "./QuestColors.ts";
@@ -16,6 +16,12 @@
   let icon = $state("◆");
   let color = $state(QuestColors.PALETTE[0] ?? QuestColors.NEUTRAL);
   let hours = $state(10);
+  /** Minimum hours per weekday, Monday … Sunday (0 = no minimum). */
+  let daily = $state<number[]>([0, 0, 0, 0, 0, 0, 0]);
+  const weekdays = [1, 2, 3, 4, 5, 6, 7] as const;
+  const dailyMinutes = $derived(daily.map((h) => Math.max(0, Math.round((Number(h) || 0) * 60))));
+  const dailySet = $derived(dailyMinutes.some((m) => m > 0));
+  const dailyTotal = $derived(Duration.ofMinutes(dailyMinutes.reduce((a, b) => a + b, 0)));
   let error = $state("");
 
   export function create(): void {
@@ -24,6 +30,7 @@
     icon = "◆";
     color = QuestColors.suggest(rt.ws.quests.active().map((q) => q.color.value));
     hours = 10;
+    daily = [0, 0, 0, 0, 0, 0, 0];
     modal?.open();
   }
 
@@ -34,7 +41,10 @@
     why = quest.why;
     icon = quest.icon;
     color = quest.color.value;
-    hours = Math.round(rt.ws.quests.goals().targetFor(quest.id, rt.today).hours * 10) / 10;
+    const goals = rt.ws.quests.goals();
+    hours = Math.round(goals.targetFor(quest.id, rt.today).hours * 10) / 10;
+    const minimums = goals.minimumsFor(quest.id, rt.today);
+    daily = weekdays.map((d) => Math.round(minimums.on(d).hours * 100) / 100);
     error = "";
     modal?.open();
   }
@@ -55,7 +65,7 @@
 
   function save(event: SubmitEvent): void {
     event.preventDefault();
-    const input = { title, milestone, why, icon, color, weeklyHours: Number(hours) || 0 };
+    const input = { title, milestone, why, icon, color, weeklyHours: Number(hours) || 0, dailyMinutes };
     const result = editing ? rt.ws.quests.edit(editing.id, input) : rt.ws.quests.create(input);
     if (result.ok) modal?.close();
     else error = message(result.error);
@@ -76,9 +86,34 @@
       {t("quests.form.why")}
       <textarea bind:value={why} rows="2" class="field"></textarea>
     </label>
+    <fieldset class="flex flex-col gap-1 text-sm">
+      <legend class="mb-1">{t("quests.form.daily")}</legend>
+      <p id="daily-hint" class="text-xs text-dim">{t("quests.form.dailyHint")}</p>
+      <div class="daily-grid mt-1 grid gap-1.5">
+        {#each weekdays as day, i (day)}
+          <label class="flex flex-col items-center gap-1 text-xs text-ash">
+            {t(`weekday.short.${day}`)}
+            <input
+              type="number"
+              inputmode="decimal"
+              min="0"
+              max="24"
+              step="0.25"
+              bind:value={daily[i]}
+              aria-describedby="daily-hint"
+              class="field w-full px-1 text-center text-sm text-bone"
+            />
+          </label>
+        {/each}
+      </div>
+    </fieldset>
     <label class="flex flex-col gap-1 text-sm">
       {t("quests.form.hours")}
-      <input type="number" min="0" max="80" step="0.5" bind:value={hours} class="field w-32" />
+      {#if dailySet}
+        <output class="numerals text-ash">{t("quests.form.dailyTotal", { total: dailyTotal.toHoursMinutes() })}</output>
+      {:else}
+        <input type="number" min="0" max="80" step="0.5" bind:value={hours} class="field w-32" />
+      {/if}
     </label>
     <fieldset class="flex flex-col gap-1 text-sm">
       <legend class="mb-1">{t("quests.form.icon")}</legend>
@@ -109,3 +144,9 @@
     </div>
   </form>
 </Modal>
+
+<style>
+  .daily-grid {
+    grid-template-columns: repeat(auto-fit, minmax(2.75rem, 1fr));
+  }
+</style>

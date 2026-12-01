@@ -1,4 +1,5 @@
 <script lang="ts">
+  import GoalChip from "#lib/goals/GoalChip.svelte";
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import { PlanView, PoolSort } from "#lib/views/PlanView.svelte.ts";
   import AddTask from "#lib/ui/AddTask.svelte";
@@ -47,6 +48,7 @@
 
   {#each view.days as day, i (day.date.toString())}
     {@const today = day.date.equals(rt.today)}
+    {@const goals = rt.dailyGoals.on(day.date)}
     <section
       aria-labelledby={`day-${day.date.toString()}`}
       class={["board-column w-64 shrink-0 rounded-md p-3", today ? "bg-slate ring-1 ring-plumb/50" : "bg-slate/60", view.isPast(day.date) && "opacity-50"]}
@@ -55,6 +57,14 @@
         <span class={today ? "text-plumb" : ""}>{rt.i18n.weekdayShort(day.date)}</span>
         <span class="numerals text-ash">{day.date.day}</span>
       </h2>
+      {#if goals.length}
+        <ul class="mt-2 flex flex-wrap gap-1" aria-label={t("review.daily.title")}>
+          {#each goals as goal (goal.questId)}
+            {@const quest = rt.ws.quests.get(goal.questId)}
+            <li><GoalChip status={goal} color={quest?.color.value} name={quest?.title} /></li>
+          {/each}
+        </ul>
+      {/if}
       <div class="my-3"><AddTask placeholder={t("task.addTask")} destination={{ kind: "day", day: day.date }} positions={false} /></div>
       <TaskList zone={day.date.toString()} order={i + 1} tasks={day.tasks} label={rt.i18n.longDate(day.date)} compact />
     </section>
