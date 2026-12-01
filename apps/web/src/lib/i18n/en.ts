@@ -177,6 +177,7 @@ export const en = {
   "auth.switchToSignUp": "New here? Create an account",
   "auth.switchToSignIn": "Have an account? Sign in",
   "auth.failed": "Sign-in failed: {message}",
+  "auth.signUpFailed": "Could not create the account: {message}",
   "auth.signedInAs": "Signed in as {email}",
 
   "help.open": "Help and feedback",

@@ -180,6 +180,7 @@ export const de: Catalog = {
   "auth.switchToSignUp": "Neu hier? Konto erstellen",
   "auth.switchToSignIn": "Schon ein Konto? Anmelden",
   "auth.failed": "Anmeldung fehlgeschlagen: {message}",
+  "auth.signUpFailed": "Konto konnte nicht erstellt werden: {message}",
   "auth.signedInAs": "Angemeldet als {email}",
 
   "help.open": "Hilfe und Feedback",
