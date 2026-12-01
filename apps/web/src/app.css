@@ -1,0 +1,155 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/instrument-sans";
+
+@theme {
+  --color-ink: #0e0f12;
+  --color-slate: #16181d;
+  --color-raised: #1d2027;
+  --color-seam: #2a2e36;
+  --color-bone: #f4f1ea;
+  --color-ash: #9a9ca3;
+  --color-dim: #6c6f77;
+  --color-plumb: #e8b04b;
+  --color-plumb-deep: #b9862c;
+  --color-alert: #e5806d;
+
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Instrument Sans Variable", system-ui, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-timer: clamp(4.5rem, 14vw, 9rem);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    accent-color: var(--color-plumb);
+    scrollbar-color: var(--color-seam) transparent;
+  }
+
+  html,
+  body {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-plumb);
+    outline-offset: 2px;
+  }
+
+  .numerals {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    background: rgb(5 6 8 / 0.72);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  dialog[open] {
+    display: flex;
+  }
+
+  @supports not selector(:popover-open) {
+    [popover]:not(.\:popover-open) {
+      display: none;
+    }
+  }
+}
+
+/* Drag and drop: the marker is drawn by the list, never a stray element */
+html.is-dragging,
+html.is-dragging * {
+  cursor: grabbing !important;
+}
+
+[data-drop]::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  left: var(--drop-x);
+  top: calc(var(--drop-y) - 1px);
+  width: var(--drop-w);
+  height: 2px;
+  background: var(--color-plumb);
+  border-radius: 1px;
+}
+
+@media (forced-colors: active) {
+  [data-drop]::after {
+    background: Highlight;
+  }
+}
+
+.drag-lifted {
+  position: relative;
+  z-index: 20;
+  pointer-events: none;
+  scale: 1.02;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plumb-swing {
+    transform-origin: 50% 0;
+    animation: plumb-swing 4s ease-in-out infinite;
+  }
+}
+
+@keyframes plumb-swing {
+  0%,
+  100% {
+    rotate: -2.5deg;
+  }
+  50% {
+    rotate: 2.5deg;
+  }
+}
+
+.field {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-seam);
+  background: var(--color-slate);
+  padding: 0.5rem 0.75rem;
+  color: var(--color-bone);
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--color-plumb);
+  outline-offset: 0;
+}
+
+.field:user-invalid {
+  border-color: var(--color-alert);
+}
