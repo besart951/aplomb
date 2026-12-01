@@ -1,0 +1,8 @@
+**/node_modules
+**/.svelte-kit
+**/build
+**/dist
+apps/desktop/src-tauri/target
+.git
+.env
+.env.*

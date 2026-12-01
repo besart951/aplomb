@@ -6,8 +6,14 @@ export default defineConfig({
     platform: "node",
     format: ["esm"],
     deps: {
-      // the domain package is bundled; runtime libraries stay external
-      alwaysBundle: [/^@aplomb\//],
+      // one self-contained file: the runtime image needs no node_modules
+      alwaysBundle: [
+        /^@aplomb\//,
+        /^hono(\/|$)/,
+        /^@hono\//,
+        /^postgres$/,
+        /^fractional-indexing$/,
+      ],
     },
   },
   test: {
