@@ -1,0 +1,224 @@
+<script lang="ts">
+  import { goto } from "$app/navigation";
+  import type { Task } from "@aplomb/core";
+  import { RuntimeContext } from "#lib/runtime/context.ts";
+  import QuestBadge from "./QuestBadge.svelte";
+
+  const {
+    task,
+    showAge = false,
+    compact = false,
+  }: { task: Task; showAge?: boolean; compact?: boolean } = $props();
+
+  const rt = RuntimeContext.get();
+  const t = rt.i18n.t.bind(rt.i18n);
+  const quest = $derived(rt.read(() => (task.questId ? rt.ws.quests.get(task.questId) : undefined)));
+  const tracked = $derived(rt.live(() => rt.ws.tracking.tracker.trackedFor(task.id)));
+  const running = $derived(rt.live(() => rt.ws.tracking.tracker.isRunningFor(task.id)));
+  const days = $derived(task.daysInPool(rt.today));
+  const menuId = $derived(`task-menu-${task.id.replace(/[^\w-]/g, "")}`);
+  const anchor = $derived(`--${menuId}`);
+
+  let renaming = $state(false);
+  let draft = $state("");
+
+  function startRename(): void {
+    draft = task.title;
+    renaming = true;
+  }
+
+  function finishRename(save: boolean): void {
+    if (save) rt.ws.tasks.rename(task.id, draft);
+    renaming = false;
+  }
+
+  function closeMenu(): void {
+    document.getElementById(menuId)?.hidePopover();
+  }
+
+  function assign(questId: string | null): void {
+    rt.ws.tasks.assignQuest(task.id, questId);
+    closeMenu();
+  }
+
+  function move(kind: "pool" | "today"): void {
+    rt.ws.tasks.drop(task.id, {
+      destination: kind === "pool" ? { kind: "pool" } : { kind: "day", day: rt.today },
+      beforeId: null,
+      afterId: null,
+    });
+    closeMenu();
+  }
+
+  function remove(): void {
+    closeMenu();
+    rt.ws.tasks.remove(task.id);
+  }
+
+  const ageLabel = $derived(rt.i18n.poolAge(days));
+  const ageTone = $derived(days >= 30 ? "text-alert" : days >= 14 ? "text-plumb" : days >= 7 ? "text-bone" : "text-dim");
+</script>
+
+<div
+  class={[
+    "group grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-transparent bg-slate px-2",
+    compact ? "py-1.5" : "py-2",
+    running && "border-plumb/40",
+    task.isDone() && "opacity-55",
+    "has-[[data-handle]:focus-visible]:outline has-[[data-handle]:focus-visible]:outline-2 has-[[data-handle]:focus-visible]:outline-plumb",
+  ]}
+>
+  <button
+    type="button"
+    data-handle
+    class="cursor-grab touch-none rounded-sm px-0.5 text-dim opacity-40 select-none group-hover:opacity-100 focus-visible:opacity-100 hover:text-bone"
+    aria-label={t("task.drag", { title: task.title })}
+    title={t("task.drag", { title: task.title })}
+  >
+    <svg viewBox="0 0 8 14" width="8" height="14" aria-hidden="true" fill="currentColor">
+      <circle cx="2" cy="2" r="1.2" /><circle cx="6" cy="2" r="1.2" /><circle cx="2" cy="7" r="1.2" />
+      <circle cx="6" cy="7" r="1.2" /><circle cx="2" cy="12" r="1.2" /><circle cx="6" cy="12" r="1.2" />
+    </svg>
+  </button>
+
+  <input
+    type="checkbox"
+    checked={task.isDone()}
+    onchange={() => rt.ws.tasks.toggle(task.id)}
+    aria-label={task.isDone() ? t("task.reopen", { title: task.title }) : t("task.complete", { title: task.title })}
+    class="size-4 rounded-sm"
+  />
+
+  <div class="flex min-w-0 items-center gap-2">
+    {#if compact && quest}
+      <span class="h-4 w-0.5 shrink-0 rounded-full" style:background={quest.color.value} title={quest.title} aria-hidden="true"></span>
+    {/if}
+    <div class="min-w-0 flex-1">
+    {#if renaming}
+      <!-- svelte-ignore a11y_autofocus -->
+      <input
+        bind:value={draft}
+        autofocus
+        aria-label={t("task.rename")}
+        onblur={() => finishRename(true)}
+        onkeydown={(e) => {
+          if (e.key === "Enter" && !e.isComposing) finishRename(true);
+          if (e.key === "Escape") finishRename(false);
+        }}
+        class="w-full rounded-sm bg-raised px-1 text-sm focus:outline-none"
+      />
+    {:else}
+      <button
+        type="button"
+        ondblclick={startRename}
+        onclick={() => !compact && startRename()}
+        class={["block w-full truncate text-left text-sm", task.isDone() && "line-through decoration-dim"]}
+        title={task.title}
+      >
+        {task.title}
+      </button>
+    {/if}
+    {#if !compact || showAge}
+      <div class="mt-1 flex flex-wrap items-center gap-1.5">
+        <QuestBadge {quest} />
+        {#if showAge}
+          <span class={["text-xs", ageTone]}>{ageLabel}</span>
+        {/if}
+        {#if task.postponeCount > 0}
+          <span class="text-xs text-dim">{t("task.postponed", { count: task.postponeCount })}</span>
+        {/if}
+      </div>
+    {/if}
+    </div>
+  </div>
+
+  <div class="flex items-center gap-1">
+    {#if !tracked.isZero()}
+      <span class={["numerals text-xs", running ? "text-plumb" : "text-ash"]}>{tracked.toStopwatch()}</span>
+    {/if}
+    {#if !task.isDone()}
+      <button
+        type="button"
+        onclick={() => goto(`/focus/${encodeURIComponent(task.id)}`)}
+        class="grid size-7 place-items-center rounded-sm text-ash hover:bg-raised hover:text-plumb"
+        aria-label={t("task.focus", { title: task.title })}
+        title={t("task.focus", { title: task.title })}
+      >
+        <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" fill="currentColor"><path d="M2 1l9 5-9 5z" /></svg>
+      </button>
+    {/if}
+    <button
+      type="button"
+      popovertarget={menuId}
+      style:anchor-name={anchor}
+      class="grid size-7 place-items-center rounded-sm text-dim hover:bg-raised hover:text-bone"
+      aria-label={t("task.actions")}
+      title={t("task.actions")}
+    >
+      <svg viewBox="0 0 14 4" width="14" height="4" aria-hidden="true" fill="currentColor">
+        <circle cx="2" cy="2" r="1.5" /><circle cx="7" cy="2" r="1.5" /><circle cx="12" cy="2" r="1.5" />
+      </svg>
+    </button>
+    <div
+      id={menuId}
+      popover
+      class="task-menu m-0 min-w-56 rounded-md border border-seam bg-raised p-1 text-sm text-bone shadow-xl"
+      style:position-anchor={anchor}
+    >
+      <p class="px-2 pt-1 pb-0.5 text-xs text-dim">{t("task.quest")}</p>
+      <ul>
+        {#each rt.read(() => rt.ws.quests.active()) as q (q.id)}
+          <li>
+            <button type="button" class="menu-item" aria-pressed={task.questId === q.id} onclick={() => assign(q.id)}>
+              <span aria-hidden="true" style:color={q.color.value}>{q.icon}</span>
+              {q.title}
+            </button>
+          </li>
+        {/each}
+        <li>
+          <button type="button" class="menu-item" aria-pressed={task.questId === null} onclick={() => assign(null)}>
+            {t("task.noQuest")}
+          </button>
+        </li>
+      </ul>
+      <hr class="my-1 border-seam" />
+      <ul>
+        {#if !task.isInPool()}
+          <li><button type="button" class="menu-item" onclick={() => move("pool")}>{t("task.toPool")}</button></li>
+        {/if}
+        {#if !task.placement.isOn(rt.today)}
+          <li><button type="button" class="menu-item" onclick={() => move("today")}>{t("task.toToday")}</button></li>
+        {/if}
+        <li><button type="button" class="menu-item" onclick={startRename}>{t("task.rename")}</button></li>
+        <li><button type="button" class="menu-item text-alert" onclick={remove}>{t("task.delete")}</button></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .task-menu {
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline;
+    margin-block-start: 4px;
+  }
+
+  :global(.menu-item) {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-sm);
+    padding: 0.375rem 0.5rem;
+    text-align: left;
+  }
+
+  :global(.menu-item:hover),
+  :global(.menu-item:focus-visible) {
+    background: var(--color-seam);
+  }
+
+  :global(.menu-item[aria-pressed="true"]) {
+    color: var(--color-plumb);
+  }
+</style>
