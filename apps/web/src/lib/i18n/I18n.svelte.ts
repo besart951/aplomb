@@ -1,5 +1,5 @@
 import { ExhaustiveCheck, Locale, type Duration, type LocalDate } from "@aplomb/core";
-import { de } from "./de.ts";
+import { deCh } from "./de-CH.ts";
 import { en, type Catalog, type MessageKey } from "./en.ts";
 
 export type Params = Readonly<Record<string, string | number>>;
@@ -12,8 +12,8 @@ export class I18n {
     switch (this.locale) {
       case Locale.En:
         return en;
-      case Locale.De:
-        return de;
+      case Locale.DeCh:
+        return deCh;
       default:
         return ExhaustiveCheck.never(this.locale);
     }

@@ -1,6 +1,7 @@
 import type { Catalog } from "./en.ts";
 
-export const de: Catalog = {
+/** Swiss Standard German: no ß, Swiss vocabulary. */
+export const deCh: Catalog = {
   "app.tagline": "Zuerst die Quests. Alles andere ist Bonus.",
   "nav.home": "Heute",
   "nav.plan": "Planen",
@@ -9,6 +10,7 @@ export const de: Catalog = {
   "nav.quests": "Quests",
   "nav.review": "Rückblick",
   "nav.settings": "Einstellungen",
+  "nav.menu": "Menü",
   "nav.search": "Suchen oder springen…",
   "nav.main": "Hauptnavigation",
 
@@ -34,7 +36,8 @@ export const de: Catalog = {
   "task.noQuest": "Keine Quest",
   "task.complete": "„{title}“ als erledigt markieren",
   "task.reopen": "„{title}“ als offen markieren",
-  "task.focus": "Fokus auf „{title}“",
+  "task.start": "Timer für „{title}“ starten",
+  "task.pause": "Timer für „{title}“ pausieren",
   "task.drag": "„{title}“ verschieben",
   "task.moved": "„{title}“ an Position {position} verschoben",
   "task.delete": "Aufgabe löschen",
@@ -95,7 +98,20 @@ export const de: Catalog = {
   "editor.numbers": "Nummerierte Liste",
   "editor.link": "Link",
   "editor.linkPrompt": "Link-Adresse",
-  "editor.placeholder": "Notizen zu dieser Aufgabe…",
+  "editor.todo": "Checkliste",
+  "slash.label": "Block einfügen",
+  "slash.text": "Text",
+  "slash.h1": "Überschrift 1",
+  "slash.h2": "Überschrift 2",
+  "slash.h3": "Überschrift 3",
+  "slash.bullets": "Aufzählung",
+  "slash.numbers": "Nummerierte Liste",
+  "slash.todo": "Checkliste",
+  "slash.quote": "Zitat",
+  "slash.code": "Codeblock",
+  "slash.divider": "Trennlinie",
+  "editor.checklistItem": "Checklisten-Eintrag: {title}",
+  "editor.placeholder": "Notizen … / für Befehle",
 
   "calendar.thisWeek": "Diese Woche",
   "calendar.weekGoal": "{done} von {goal} Ziel",

@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { Locale, type SettingsSnapshot, type Weekday } from "@aplomb/core";
+  import { Locale, Locales, type SettingsSnapshot, type Weekday } from "@aplomb/core";
   import { RuntimeContext } from "#lib/runtime/context.ts";
+  import { LanguageNames } from "#lib/i18n/LanguageNames.ts";
   import { ThemeChoice } from "#lib/runtime/ThemeController.svelte.ts";
 
   const rt = RuntimeContext.get();
@@ -39,8 +40,9 @@
     <label class="flex flex-col gap-1 text-sm">
       {t("settings.language")}
       <select value={settings.locale} onchange={(e) => update({ locale: e.currentTarget.value as Locale })} class="field w-48">
-        <option value={Locale.En}>English</option>
-        <option value={Locale.De}>Deutsch</option>
+        {#each Locales.ALL as locale (locale)}
+          <option value={locale} lang={locale}>{LanguageNames.native(locale)}</option>
+        {/each}
       </select>
     </label>
 
