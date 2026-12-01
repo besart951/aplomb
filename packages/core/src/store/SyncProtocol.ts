@@ -10,6 +10,8 @@ export interface SyncRequest {
 export interface SyncResponse {
   readonly cursor: string;
   readonly records: readonly StoredRecord[];
+  /** More changes are waiting after `cursor`; the client exchanges again. */
+  readonly more?: boolean;
 }
 
 /** Validates untrusted sync payloads at the boundary. */

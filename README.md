@@ -26,4 +26,6 @@ pnpm exec vp run -r build # builds
 pnpm dev                  # web app
 ```
 
-Coding conventions are in [CLAUDE.md](CLAUDE.md).
+Without PostgreSQL, `pnpm --filter @aplomb/server dev:local` starts the API on an in-process database; `pnpm dev` then proxies `/api` to it.
+
+Coding conventions are in [CLAUDE.md](CLAUDE.md). Deployment is described in [deploy/README.md](deploy/README.md).
