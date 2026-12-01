@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
   import { UndoLabel, type Task } from "@aplomb/core";
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import QuestBadge from "./QuestBadge.svelte";
@@ -71,7 +70,7 @@
   class={[
     "group grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-transparent bg-slate px-2 transition-[background-color,border-color,opacity] duration-150 hover:border-seam",
     compact ? "py-1.5" : "py-2",
-    running && "border-plumb/40",
+    running && "running-laser",
     task.isDone() && "opacity-55",
     "has-[[data-handle]:focus-visible]:outline has-[[data-handle]:focus-visible]:outline-2 has-[[data-handle]:focus-visible]:outline-plumb",
   ]}
@@ -116,15 +115,16 @@
         class="w-full rounded-sm bg-raised px-1 text-sm focus:outline-none"
       />
     {:else}
-      <button
-        type="button"
-        ondblclick={startRename}
-        onclick={() => !compact && startRename()}
-        class={["block w-full truncate text-left text-sm", task.isDone() && "line-through decoration-dim"]}
+      <a
+        href={`/focus/${encodeURIComponent(task.id)}`}
+        class={[
+          "block w-full truncate rounded-sm text-left text-sm hover:underline hover:decoration-dim hover:underline-offset-4",
+          task.isDone() && "line-through decoration-dim",
+        ]}
         title={task.title}
       >
         {task.title}
-      </button>
+      </a>
     {/if}
     {#if !compact || showAge}
       <div class="mt-1 flex flex-wrap items-center gap-1.5">
@@ -147,12 +147,16 @@
     {#if !task.isDone()}
       <button
         type="button"
-        onclick={() => goto(`/focus/${encodeURIComponent(task.id)}`)}
-        class="grid size-7 place-items-center rounded-sm text-ash hover:bg-raised hover:text-plumb"
-        aria-label={t("task.focus", { title: task.title })}
-        title={t("task.focus", { title: task.title })}
+        onclick={() => rt.ws.tracking.focus(task).press()}
+        class={["grid size-7 place-items-center rounded-sm hover:bg-raised", running ? "text-plumb" : "text-ash hover:text-plumb"]}
+        aria-label={running ? t("task.pause", { title: task.title }) : t("task.start", { title: task.title })}
+        title={running ? t("task.pause", { title: task.title }) : t("task.start", { title: task.title })}
       >
-        <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" fill="currentColor"><path d="M2 1l9 5-9 5z" /></svg>
+        {#if running}
+          <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" fill="currentColor"><rect x="2" y="1.5" width="3" height="9" rx="0.5" /><rect x="7" y="1.5" width="3" height="9" rx="0.5" /></svg>
+        {:else}
+          <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" fill="currentColor"><path d="M2 1l9 5-9 5z" /></svg>
+        {/if}
       </button>
     {/if}
     <button
