@@ -39,12 +39,14 @@ export class PlanView {
 
   readonly pool = $derived.by(() => {
     const rt = this.#rt;
-    return rt.read(() => this.#sortPool(rt.ws.tasks.pool()));
+    return rt.read(() => this.#sortPool(rt.ws.tasks.poolWithFinished(rt.today)));
   });
 
   showToday(): void {
     this.start = this.#rt.today.minusDays(1);
   }
+
+  readonly poolOpenCount = $derived(this.pool.filter((t) => !t.isDone()).length);
 
   shift(days: number): void {
     this.start = this.start.plusDays(days);
@@ -54,7 +56,13 @@ export class PlanView {
     return date.isBefore(this.#rt.today);
   }
 
+  /** Sorts the open tasks; finished ones keep their place at the bottom. */
   #sortPool(tasks: Task[]): Task[] {
+    const open = tasks.filter((t) => !t.isDone());
+    return [...this.#sortOpen(open), ...tasks.filter((t) => t.isDone())];
+  }
+
+  #sortOpen(tasks: Task[]): Task[] {
     const today = this.#rt.today;
     switch (this.poolSort) {
       case PoolSort.Manual:

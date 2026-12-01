@@ -71,7 +71,7 @@
     "group grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-transparent bg-slate px-2 transition-[background-color,border-color,opacity] duration-150 hover:border-seam",
     compact ? "py-1.5" : "py-2",
     running && "running-laser",
-    task.isDone() && "opacity-55",
+    task.isDone() && "is-done",
     "has-[[data-handle]:focus-visible]:outline has-[[data-handle]:focus-visible]:outline-2 has-[[data-handle]:focus-visible]:outline-plumb",
   ]}
 >
@@ -119,17 +119,17 @@
         href={`/focus/${encodeURIComponent(task.id)}`}
         class={[
           "block w-full truncate rounded-sm text-left text-sm hover:underline hover:decoration-dim hover:underline-offset-4",
-          task.isDone() && "line-through decoration-dim",
+          task.isDone() && "text-ash line-through decoration-dim",
         ]}
         title={task.title}
       >
         {task.title}
       </a>
     {/if}
-    {#if !compact || showAge}
+    {#if (!compact || showAge) && !(compact && task.isDone())}
       <div class="mt-1 flex flex-wrap items-center gap-1.5">
         <QuestBadge {quest} />
-        {#if showAge}
+        {#if showAge && !task.isDone()}
           <span class={["text-xs", ageTone]}>{ageLabel}</span>
         {/if}
         {#if task.postponeCount > 0}
@@ -144,7 +144,6 @@
     {#if !tracked.isZero()}
       <span class={["numerals text-xs", running ? "text-plumb" : "text-ash"]}>{tracked.toStopwatch()}</span>
     {/if}
-    {#if !task.isDone()}
       <button
         type="button"
         onclick={() => rt.ws.tracking.focus(task).press()}
@@ -158,7 +157,6 @@
           <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" fill="currentColor"><path d="M2 1l9 5-9 5z" /></svg>
         {/if}
       </button>
-    {/if}
     <button
       type="button"
       popovertarget={menuId}

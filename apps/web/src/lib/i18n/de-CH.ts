@@ -22,9 +22,6 @@ export const deCh: Catalog = {
 
   "section.questWork": "Quest-Arbeit",
   "section.bonus": "Bonus",
-  "section.done": "Erledigt",
-  "section.showDone": "Erledigte zeigen ({count})",
-  "section.hideDone": "Erledigte ausblenden",
   "section.collapseBonus": "Bonus-Aufgaben ausblenden",
   "section.expandBonus": "Bonus-Aufgaben zeigen ({count})",
 
@@ -75,6 +72,8 @@ export const deCh: Catalog = {
   "focus.start": "Starten",
   "focus.pause": "Pausieren",
   "focus.resume": "Fortsetzen",
+  "focus.reopen": "Wieder öffnen",
+  "focus.finished": "Erledigt – du kannst trotzdem weiterarbeiten",
   "focus.complete": "Abschliessen",
   "focus.later": "Später",
   "focus.mustDone": "Alle Quest-Arbeit ist erledigt. Jetzt kommt der Bonus.",

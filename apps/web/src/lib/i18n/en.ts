@@ -20,9 +20,6 @@ export const en = {
 
   "section.questWork": "Quest work",
   "section.bonus": "Bonus",
-  "section.done": "Done",
-  "section.showDone": "Show done ({count})",
-  "section.hideDone": "Hide done",
   "section.collapseBonus": "Hide bonus tasks",
   "section.expandBonus": "Show bonus tasks ({count})",
 
@@ -73,6 +70,8 @@ export const en = {
   "focus.start": "Start",
   "focus.pause": "Pause",
   "focus.resume": "Resume",
+  "focus.reopen": "Mark as not done",
+  "focus.finished": "Done – you can keep working on it",
   "focus.complete": "Complete",
   "focus.later": "Later",
   "focus.mustDone": "All quest work is done. Next up: bonus.",

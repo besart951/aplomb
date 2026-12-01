@@ -36,7 +36,8 @@ interface ActiveDrag {
  * scroll, Alt + arrows for the keyboard). Feedback uses the "reserve space"
  * option: the item lifts out of the list, its slot collapses and a checkered
  * placeholder opens where it will land while the others move aside.
- * Markup contract: `[data-zone=id]` (with `data-zone-order`) › `[data-item=id]` › `[data-handle]`.
+ * Markup contract: `[data-zone=id]` (with `data-zone-order`) › `[data-item=id]` (`data-done`
+ * marks finished items, which stay below the open ones) › `[data-handle]`.
  */
 export class SortableBoard {
   readonly #onDrop: DropHandler;
@@ -122,14 +123,14 @@ export class SortableBoard {
     const zone = this.#zoneAt(drag.x, drag.y);
     this.#highlight(zone);
     if (!zone) return;
-    const siblings = this.#items(zone).filter((el) => el !== drag.item);
-    const found = siblings.findIndex((el) => {
+    const peers = this.#peers(zone, drag.item);
+    const found = peers.findIndex((el) => {
       const r = el.getBoundingClientRect();
       return drag.y < r.top + r.height / 2;
     });
-    const index = found === -1 ? siblings.length : found;
-    drag.target = this.#targetAt(zone, drag.item, siblings, index);
-    drag.placeholder.moveTo(zone, siblings[index] ?? null);
+    const index = found === -1 ? peers.length : found;
+    drag.target = this.#targetAt(zone, drag.item, peers, index);
+    drag.placeholder.moveTo(zone, peers[index] ?? this.#boundary(zone, drag.item));
   }
 
   readonly #up = (event: PointerEvent): void => {
@@ -197,19 +198,22 @@ export class SortableBoard {
   };
 
   #keyboardTarget(key: string, item: HTMLElement, zone: HTMLElement): DropTarget | null {
-    const siblings = this.#items(zone).filter((el) => el !== item);
-    const index = this.#items(zone).indexOf(item);
+    const peers = this.#peers(zone, item);
+    // Position among its peers = how many of them come before it.
+    const index = peers.filter(
+      (el) => el.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).length;
     switch (key) {
       case "ArrowUp":
-        return index > 0 ? this.#targetAt(zone, item, siblings, index - 1) : null;
+        return index > 0 ? this.#targetAt(zone, item, peers, index - 1) : null;
       case "ArrowDown":
-        return index < siblings.length ? this.#targetAt(zone, item, siblings, index + 1) : null;
+        return index < peers.length ? this.#targetAt(zone, item, peers, index + 1) : null;
       case "ArrowLeft":
       case "ArrowRight": {
         const next = this.#adjacentZone(zone, key === "ArrowLeft" ? -1 : 1);
-        return next
-          ? this.#targetAt(next, item, this.#items(next), this.#items(next).length)
-          : null;
+        if (!next) return null;
+        const others = this.#peers(next, item);
+        return this.#targetAt(next, item, others, others.length);
       }
       default:
         return null;
@@ -298,6 +302,25 @@ export class SortableBoard {
       drag.origin.beforeId === target.beforeId &&
       drag.origin.afterId === target.afterId
     );
+  }
+
+  /**
+   * Items a task can be placed among: open tasks among open ones, finished ones
+   * among finished ones (finished tasks always sit below the open ones).
+   */
+  #peers(zone: HTMLElement, item: HTMLElement): HTMLElement[] {
+    const done = SortableBoard.#isDone(item);
+    return this.#items(zone).filter((el) => el !== item && SortableBoard.#isDone(el) === done);
+  }
+
+  /** Where the open tasks end: the first finished item, so open ones never land below it. */
+  #boundary(zone: HTMLElement, item: HTMLElement): HTMLElement | null {
+    if (SortableBoard.#isDone(item)) return null;
+    return this.#items(zone).find((el) => el !== item && SortableBoard.#isDone(el)) ?? null;
+  }
+
+  static #isDone(item: HTMLElement): boolean {
+    return item.dataset["done"] !== undefined;
   }
 
   #items(zone: HTMLElement): HTMLElement[] {
