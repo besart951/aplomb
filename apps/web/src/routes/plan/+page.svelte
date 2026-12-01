@@ -30,8 +30,8 @@
   </div>
 </div>
 
-<div class="mt-6 flex gap-3 overflow-x-auto pb-4" use:view.board.attach>
-  <section aria-labelledby="pool-title" class="w-72 shrink-0 rounded-md border border-dashed border-seam p-3">
+<div class="scroll-row mt-4 flex gap-3" use:view.board.attach>
+  <section aria-labelledby="pool-title" class="board-column w-72 shrink-0 rounded-md border border-dashed border-seam p-3">
     <div class="flex items-center justify-between gap-2">
       <h2 id="pool-title" class="text-lg">{t("plan.pool")} <span class="numerals text-sm text-dim">{view.pool.length}</span></h2>
       <select bind:value={view.poolSort} aria-label={t("plan.sortBy")} class="rounded-sm border border-seam bg-slate px-1 py-0.5 text-xs text-ash">
@@ -49,7 +49,7 @@
     {@const today = day.date.equals(rt.today)}
     <section
       aria-labelledby={`day-${day.date.toString()}`}
-      class={["w-64 shrink-0 rounded-md p-3", today ? "bg-slate ring-1 ring-plumb/50" : "bg-slate/60", view.isPast(day.date) && "opacity-50"]}
+      class={["board-column w-64 shrink-0 rounded-md p-3", today ? "bg-slate ring-1 ring-plumb/50" : "bg-slate/60", view.isPast(day.date) && "opacity-50"]}
     >
       <h2 id={`day-${day.date.toString()}`} class="flex items-baseline gap-2 text-lg">
         <span class={today ? "text-plumb" : ""}>{rt.i18n.weekdayShort(day.date)}</span>
