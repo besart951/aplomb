@@ -1,3 +1,4 @@
+import { DailyMinimums } from "../domain/DailyMinimums.ts";
 import { Quest, type QuestDraft } from "../domain/Quest.ts";
 import { GoalHistory } from "../domain/WeeklyTarget.ts";
 import { OrderKeys } from "../planning/OrderKeys.ts";
@@ -14,8 +15,10 @@ export interface QuestInput {
   readonly why: string;
   readonly icon: string;
   readonly color: string;
-  /** FR-41: input goal in hours per week. */
+  /** FR-41: input goal in hours per week (ignored when daily minimums are set). */
   readonly weeklyHours: number;
+  /** Minimum minutes per weekday, Monday … Sunday; all zero or omitted = weekly goal only. */
+  readonly dailyMinutes?: readonly number[];
 }
 
 /** Facade for the quest module (FR-28 … FR-32, FR-41). */
@@ -65,7 +68,7 @@ export class QuestService {
     );
     this.#ctx.store.batch(() => {
       this.#ctx.repos.quests.save(quest);
-      this.#setTarget(quest.id, input.weeklyHours, this.#ctx.today());
+      this.#setTarget(quest.id, input, this.#ctx.today());
     });
     return Results.ok(quest);
   }
@@ -78,9 +81,13 @@ export class QuestService {
     quest.edit(validated.value);
     this.#ctx.store.batch(() => {
       this.#ctx.repos.quests.save(quest);
-      const current = Math.round(this.goals().targetFor(id, this.#ctx.today()).minutes);
-      if (current !== QuestService.#minutes(input.weeklyHours))
-        this.#setTarget(id, input.weeklyHours, this.#ctx.today());
+      const today = this.#ctx.today();
+      const goals = this.goals();
+      const minimums = DailyMinimums.ofMinutes(input.dailyMinutes);
+      const changed =
+        !goals.minimumsFor(id, today).equals(minimums) ||
+        Math.round(goals.targetFor(id, today).minutes) !== QuestService.#weeklyMinutes(input);
+      if (changed) this.#setTarget(id, input, today);
     });
     return Results.ok(quest);
   }
@@ -116,17 +123,22 @@ export class QuestService {
     this.#ctx.repos.quests.save(quest);
   }
 
-  #setTarget(questId: string, hours: number, fromWeek: LocalDate): void {
+  #setTarget(questId: string, input: QuestInput, fromWeek: LocalDate): void {
+    const minimums = DailyMinimums.ofMinutes(input.dailyMinutes);
     this.#ctx.repos.targets.save({
       id: GoalHistory.recordId(questId, fromWeek),
       questId,
-      minutesPerWeek: QuestService.#minutes(hours),
+      minutesPerWeek: QuestService.#weeklyMinutes(input),
       validFrom: fromWeek.startOfWeek().toString(),
+      ...(minimums.isSet() ? { minutesByWeekday: minimums.toMinutes() } : {}),
     });
   }
 
-  static #minutes(hours: number): number {
-    return Math.max(0, Math.round(hours * 60));
+  /** Daily minimums, when set, define the weekly goal. */
+  static #weeklyMinutes(input: QuestInput): number {
+    const minimums = DailyMinimums.ofMinutes(input.dailyMinutes);
+    if (minimums.isSet()) return Math.round(minimums.total().minutes);
+    return Math.max(0, Math.round(input.weeklyHours * 60));
   }
 
   #validate(input: QuestInput): Result<Required<QuestDraft>, AppError> {

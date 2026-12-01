@@ -1,6 +1,7 @@
 import { DateRange } from "../shared/DateRange.ts";
 import type { Duration } from "../shared/Duration.ts";
 import type { LocalDate } from "../shared/LocalDate.ts";
+import { DailyGoals, type DailyGoalRow } from "../stats/DailyGoals.ts";
 import { QuestOverview, type QuestCard, type QuestKpis } from "../stats/QuestOverview.ts";
 import { TimeLedger, type DaySlice } from "../stats/TimeLedger.ts";
 import { WeeklyReview, type WeeklyReport } from "../stats/WeeklyReview.ts";
@@ -77,6 +78,23 @@ export class InsightsService {
       questTime: ledger.questTime(week),
       target: this.#review().targetFor(week),
     };
+  }
+
+  /** Daily minimums: green as soon as reached, red once the day is over without it. */
+  dailyGoals(): DailyGoals {
+    return new DailyGoals(
+      this.ledger(),
+      this.#quests.goals(),
+      this.#ctx.calendar,
+      this.#ctx.today(),
+    );
+  }
+
+  /** Overview of the last `weeks` weeks up to today, one row per quest with minimums. */
+  dailyGoalHistory(weeks: number): DailyGoalRow[] {
+    const today = this.#ctx.today();
+    const start = today.startOfWeek().minusDays(7 * (weeks - 1));
+    return this.dailyGoals().history(this.#quests.all(), DateRange.of(start, today));
   }
 
   questKpis(): QuestKpis {
