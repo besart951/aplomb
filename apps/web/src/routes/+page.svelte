@@ -47,7 +47,17 @@
       </div>
       <TaskList zone="questWork" tasks={view.questWork.open} label={t("section.questWork")} />
       {#if view.questWork.open.length === 0 && view.bonus.open.length === 0}
-        <p class="mt-2 text-sm text-ash">{t("home.empty")} <a href="/plan" class="text-plumb underline">{t("nav.plan")}</a></p>
+        <div class="mt-2 flex items-center gap-4 rounded-md border border-dashed border-seam px-5 py-6">
+          <svg viewBox="16 4 32 56" width="18" height="30" aria-hidden="true" class="shrink-0">
+            <line x1="32" y1="9" x2="32" y2="27" stroke="var(--color-plumb)" stroke-width="3" stroke-linecap="round" />
+            <path d="M32 26 L42 37 Q42 44 37 48 L32 56 L27 48 Q22 44 22 37 Z" fill="var(--color-plumb)" />
+          </svg>
+          <div>
+            <p class="font-display text-base">{t("home.emptyTitle")}</p>
+            <p class="text-sm text-ash">{t("home.empty")}</p>
+          </div>
+          <a href="/plan" class="ml-auto shrink-0 rounded-md border border-seam px-3 py-1.5 text-sm hover:border-plumb hover:text-plumb">{t("nav.plan")}</a>
+        </div>
       {/if}
     </section>
 

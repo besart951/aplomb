@@ -14,6 +14,20 @@
   const color = $derived(view.quest?.color.value ?? QuestColors.NEUTRAL);
   const running = $derived(view.timer?.state === FocusStateKind.Running);
 
+  let primary = $state<HTMLButtonElement>();
+
+  /** A short ring around the primary button confirms that the timer started. */
+  $effect(() => {
+    if (!running || !primary || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    primary.animate(
+      [
+        { boxShadow: "0 0 0 0 color-mix(in oklab, var(--color-plumb) 55%, transparent)" },
+        { boxShadow: "0 0 0 12px transparent" },
+      ],
+      { duration: 600, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  });
+
   function go(next: string | undefined): void {
     void goto(next ? `/focus/${encodeURIComponent(next)}` : "/focus", { replaceState: true });
   }
@@ -64,12 +78,17 @@
         <p class="mt-2 text-sm text-ash" role="status">{t(FocusView.statusKey(view.timer.state))}</p>
         <svg viewBox="16 22 32 38" width="22" height="26" aria-hidden="true" class={["mt-3", running && "plumb-swing"]}>
           <line x1="32" y1="22" x2="32" y2="27" stroke="var(--color-plumb)" stroke-width="2" />
-          <path d="M32 26 L42 37 Q42 44 37 48 L32 56 L27 48 Q22 44 22 37 Z" fill={running ? "var(--color-plumb)" : "var(--color-seam)"} />
+          <path
+            d="M32 26 L42 37 Q42 44 37 48 L32 56 L27 48 Q22 44 22 37 Z"
+            fill={running ? "var(--color-plumb)" : "var(--color-seam)"}
+            class="transition-[fill] duration-300"
+          />
         </svg>
       </div>
 
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <button
+          bind:this={primary}
           type="button"
           onclick={() => view.press()}
           class="min-w-36 rounded-md bg-plumb px-6 py-3 font-medium text-ink hover:bg-plumb-deep"

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { TopLayer } from "./TopLayer.ts";
   import { goto } from "$app/navigation";
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import { PaletteKind, PaletteSearch, type PaletteItem } from "#lib/views/PaletteSearch.ts";
@@ -20,7 +21,11 @@
 
   function choose(item: PaletteItem | undefined): void {
     if (!item) return;
-    dialog?.close();
+    if (dialog) void TopLayer.close(dialog);
+    if (item.kind === PaletteKind.Undo) {
+      rt.undo();
+      return;
+    }
     if (item.kind === PaletteKind.Create) {
       rt.ws.tasks.add({ title: query, questId: null, destination: { kind: "day", day: rt.today }, position: "bottom" });
       return;
@@ -40,6 +45,7 @@
 
 <dialog
   bind:this={dialog}
+  use:TopLayer.attach
   closedby="any"
   aria-labelledby="palette-title"
   class="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] flex-col rounded-md border border-seam bg-raised p-0 text-bone shadow-2xl"

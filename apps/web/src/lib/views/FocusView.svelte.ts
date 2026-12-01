@@ -1,4 +1,4 @@
-import { ExhaustiveCheck, FocusAction, FocusStateKind, type Task } from "@aplomb/core";
+import { ExhaustiveCheck, FocusAction, FocusStateKind, UndoLabel, type Task } from "@aplomb/core";
 import type { MessageKey } from "#lib/i18n/en.ts";
 import type { AppRuntime } from "#lib/runtime/AppRuntime.svelte.ts";
 
@@ -77,8 +77,11 @@ export class FocusView {
 
   /** Completes and returns the id of the next task (or undefined when the queue is empty). */
   complete(): string | undefined {
-    if (!this.task) return undefined;
-    return this.#rt.ws.tracking.completeAndNext(this.task.id, this.#rt.today)?.id;
+    const task = this.task;
+    if (!task) return undefined;
+    return this.#rt.perform(UndoLabel.TaskCompleted, task.title, () =>
+      this.#rt.ws.tracking.completeAndNext(task.id, this.#rt.today),
+    )?.id;
   }
 
   later(): string | undefined {

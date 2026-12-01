@@ -3,16 +3,27 @@
 @import "@fontsource-variable/instrument-sans";
 
 @theme {
-  --color-ink: #0e0f12;
-  --color-slate: #16181d;
-  --color-raised: #1d2027;
-  --color-seam: #2a2e36;
-  --color-bone: #f4f1ea;
-  --color-ash: #9a9ca3;
-  --color-dim: #6c6f77;
-  --color-plumb: #e8b04b;
-  --color-plumb-deep: #b9862c;
-  --color-alert: #e5806d;
+  /* Every colour has a light and a dark value; color-scheme on :root picks one. */
+  --color-ink: light-dark(#f5f3ee, #0e0f12);
+  --color-slate: light-dark(#ffffff, #16181d);
+  --color-raised: light-dark(#efece6, #1d2027);
+  --color-seam: light-dark(#dedad1, #2a2e36);
+  --color-bone: light-dark(#17191e, #f4f1ea);
+  --color-ash: light-dark(#55585f, #9a9ca3);
+  --color-dim: light-dark(#73767d, #7d8088);
+  --color-plumb: light-dark(#946510, #e8b04b);
+  --color-plumb-deep: light-dark(#7a520b, #c99536);
+  --color-alert: light-dark(#ad3f2a, #e5806d);
+  --color-success: light-dark(#1f7a4d, #7bc4a4);
+
+  /* Motion tokens: short for frequent actions, ease-out to enter, ease-in to leave. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-instant: 90ms;
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+  --duration-slow: 280ms;
 
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", "Instrument Sans Variable", system-ui, sans-serif;
@@ -31,10 +42,18 @@
 }
 
 @layer base {
+  /* Follows the system by default; the theme switch pins light or dark via <meta name="color-scheme">. */
   :root {
-    color-scheme: dark;
+    color-scheme: light dark;
     accent-color: var(--color-plumb);
     scrollbar-color: var(--color-seam) transparent;
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
   }
 
   html,
@@ -72,7 +91,6 @@
   }
 
   dialog::backdrop {
-    background: rgb(5 6 8 / 0.72);
     overflow: hidden;
     overscroll-behavior: contain;
   }
@@ -117,7 +135,7 @@ html.is-dragging * {
   z-index: 20;
   pointer-events: none;
   scale: 1.02;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  box-shadow: 0 12px 32px light-dark(rgb(23 25 30 / 0.18), rgb(0 0 0 / 0.5));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -152,4 +170,194 @@ html.is-dragging * {
 
 .field:user-invalid {
   border-color: var(--color-alert);
+}
+
+/* ---------- Interaction feedback (hover, press, focus) ---------- */
+@layer base {
+  :where(button, a, [role="option"], summary) {
+    transition:
+      background-color var(--duration-fast) ease,
+      color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease,
+      opacity var(--duration-fast) ease,
+      scale var(--duration-fast) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(button:not(:disabled, [aria-disabled="true"], [data-handle])):active {
+      scale: 0.97;
+      transition-duration: var(--duration-instant);
+    }
+  }
+
+  :where(input[type="checkbox"]) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
+    border: 1.5px solid var(--color-dim);
+    border-radius: 5px;
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease;
+
+    &::before {
+      content: "";
+      inline-size: 0.6rem;
+      block-size: 0.6rem;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+      background: var(--color-ink);
+      scale: 0;
+      transition: scale var(--duration-base) var(--ease-out);
+    }
+
+    &:hover {
+      border-color: var(--color-plumb);
+    }
+
+    &:checked {
+      background: var(--color-plumb);
+      border-color: var(--color-plumb);
+
+      &::before {
+        scale: 1;
+      }
+    }
+
+    @media (forced-colors: active) {
+      &::before {
+        background: CanvasText;
+      }
+    }
+  }
+}
+
+/* ---------- Top layer: dialogs and popovers enter and leave ---------- */
+/* `data-closing` runs the exit where display/overlay cannot transition (see TopLayer.ts). */
+:is(dialog[open], [popover]:popover-open):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    scale: 1;
+    translate: 0 0;
+
+    @starting-style {
+      scale: 0.96;
+      translate: 0 4px;
+    }
+  }
+}
+
+dialog,
+[popover] {
+  opacity: 0;
+  transition-property: opacity, scale, translate, display, overlay;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scale: 0.96;
+    translate: 0 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 100ms;
+  }
+}
+
+dialog::backdrop {
+  background-color: rgb(5 6 8 / 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgb(5 6 8 / 0.6);
+
+  @starting-style {
+    background-color: rgb(5 6 8 / 0);
+  }
+}
+
+/* ---------- Page transitions (View Transitions API) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: page-out var(--duration-fast) var(--ease-in) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-in var(--duration-slow) var(--ease-out) both;
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* ---------- Drag and drop: lift, target zone, settle ---------- */
+[data-item] {
+  transition:
+    scale var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+[data-zone] {
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--duration-fast) ease,
+    outline-color var(--duration-fast) ease;
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+}
+
+[data-zone][data-drop-target] {
+  background-color: color-mix(in oklab, var(--color-plumb) 7%, transparent);
+  outline-color: color-mix(in oklab, var(--color-plumb) 45%, transparent);
+}
+
+/* ---------- One-off feedback animations ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .enter-item {
+    animation: item-in var(--duration-slow) var(--ease-out) both;
+  }
+
+  .pulse-once {
+    animation: pulse-once 600ms var(--ease-out);
+  }
+}
+
+@keyframes item-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes pulse-once {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-plumb) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
 }

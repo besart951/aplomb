@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { TopLayer } from "./TopLayer.ts";
   import { RuntimeContext } from "#lib/runtime/context.ts";
 
   const rt = RuntimeContext.get();
@@ -19,17 +20,18 @@
   function keep(): void {
     dismissedFor = rt.ws.tracking.tracker.running()?.id ?? null;
     rt.markActivity();
-    dialog?.close();
+    if (dialog) void TopLayer.close(dialog);
   }
 
   function trim(): void {
     rt.ws.tracking.tracker.trimRunningTo(since);
-    dialog?.close();
+    if (dialog) void TopLayer.close(dialog);
   }
 </script>
 
 <dialog
   bind:this={dialog}
+  use:TopLayer.attach
   aria-labelledby="idle-title"
   class="m-auto w-[min(26rem,calc(100vw-2rem))] flex-col gap-4 rounded-md border border-seam bg-raised p-6 text-bone"
 >

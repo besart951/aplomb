@@ -88,14 +88,43 @@ export class SortableBoard {
     const drag = this.#drag;
     if (!drag || event.pointerId !== drag.pointerId) return;
     const target = drag.target;
+    const released = drag.item.getBoundingClientRect();
+    const id = drag.item.dataset["item"] ?? "";
+    const moves = target !== null && !this.#isNoop(drag.item, target);
+    if (moves) drag.item.dataset["landing"] = "";
     this.#end();
-    if (target && !this.#isNoop(drag.item, target)) this.#commit(drag.item, target);
+    if (target && moves) this.#commit(drag.item, target);
+    this.#land(id, released);
   };
 
   readonly #cancel = (): void => {
-    if (!this.#drag) return;
+    const drag = this.#drag;
+    if (!drag) return;
+    const released = drag.item.getBoundingClientRect();
     this.#end();
+    this.#land(drag.item.dataset["item"] ?? "", released);
   };
+
+  /** Animates the item from where it was released to its final slot (drag-end animation). */
+  #land(id: string, released: DOMRect): void {
+    requestAnimationFrame(() => {
+      const node = this.#root?.querySelector<HTMLElement>(`[data-item="${CSS.escape(id)}"]`);
+      if (!node) return;
+      delete node.dataset["landing"];
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const final = node.getBoundingClientRect();
+      const dx = released.left - final.left;
+      const dy = released.top - final.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      node.animate(
+        [
+          { translate: `${dx}px ${dy}px`, scale: "1.02" },
+          { translate: "0 0", scale: "1" },
+        ],
+        { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      );
+    });
+  }
 
   readonly #escape = (event: KeyboardEvent): void => {
     if (event.key === "Escape") this.#cancel();
@@ -212,8 +241,10 @@ export class SortableBoard {
   #showMarker(zone: HTMLElement | null, target: DropTarget | null): void {
     if (this.#markerZone && this.#markerZone !== zone) {
       this.#markerZone.removeAttribute("data-drop");
+      this.#markerZone.removeAttribute("data-drop-target");
     }
     this.#markerZone = zone;
+    if (zone && this.#drag) zone.setAttribute("data-drop-target", "");
     if (!zone || !target || (this.#drag && this.#isNoop(this.#drag.item, target))) {
       zone?.removeAttribute("data-drop");
       return;
