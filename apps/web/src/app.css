@@ -237,8 +237,8 @@ html.is-dragging * {
 }
 
 /* ---------- Top layer: dialogs and popovers enter and leave ---------- */
-dialog[open],
-[popover]:popover-open {
+/* `data-closing` runs the exit where display/overlay cannot transition (see TopLayer.ts). */
+:is(dialog[open], [popover]:popover-open):where(:not([data-closing])) {
   opacity: 1;
 
   @starting-style {
@@ -282,7 +282,7 @@ dialog::backdrop {
   transition-behavior: allow-discrete;
 }
 
-dialog[open]::backdrop {
+dialog[open]:where(:not([data-closing]))::backdrop {
   background-color: rgb(5 6 8 / 0.6);
 
   @starting-style {

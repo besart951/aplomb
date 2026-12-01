@@ -4,7 +4,6 @@
   import type { MessageKey } from "#lib/i18n/en.ts";
   import Logo from "./Logo.svelte";
   import SyncIndicator from "./SyncIndicator.svelte";
-  import ThemeToggle from "./ThemeToggle.svelte";
 
   const { onsearch }: { onsearch: () => void } = $props();
   const rt = RuntimeContext.get();
@@ -51,7 +50,6 @@
       <kbd class="font-sans text-xs text-dim">{isMac ? "⌘K" : "Ctrl K"}</kbd>
     </button>
     <SyncIndicator />
-    <ThemeToggle />
     <a
       href="/settings"
       class="grid size-8 place-items-center rounded-full bg-raised text-sm font-medium"

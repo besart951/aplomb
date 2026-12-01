@@ -7,6 +7,7 @@ export const PaletteKind = {
   Task: "task",
   Quest: "quest",
   Create: "create",
+  Undo: "undo",
 } as const;
 export type PaletteKind = (typeof PaletteKind)[keyof typeof PaletteKind];
 
@@ -88,6 +89,20 @@ export class PaletteSearch {
             },
           ]
         : [];
-    return [...tasks, ...quests, ...pages, ...create].slice(0, PaletteSearch.LIMIT);
+    const latest = this.#ws.undo.latest;
+    const undoLabel = latest ? this.#i18n.t("palette.undo", { subject: latest.subject }) : "";
+    const undo: PaletteItem[] =
+      latest && matches(undoLabel)
+        ? [
+            {
+              id: `undo:${latest.id}`,
+              kind: PaletteKind.Undo,
+              label: undoLabel,
+              hint: "",
+              href: null,
+            },
+          ]
+        : [];
+    return [...undo, ...tasks, ...quests, ...pages, ...create].slice(0, PaletteSearch.LIMIT);
   }
 }

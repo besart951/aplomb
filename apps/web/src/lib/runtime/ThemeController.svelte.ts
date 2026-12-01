@@ -1,5 +1,3 @@
-import { ExhaustiveCheck } from "@aplomb/core";
-
 export const ThemeChoice = {
   System: "system",
   Light: "light",
@@ -7,12 +5,12 @@ export const ThemeChoice = {
 } as const;
 export type ThemeChoice = (typeof ThemeChoice)[keyof typeof ThemeChoice];
 
-export type Scheme = typeof ThemeChoice.Light | typeof ThemeChoice.Dark;
-
 /**
  * Colour scheme override (Modern Web Guidance "dark mode toggle"): no stored
  * value follows the system; "light"/"dark" pin a scheme. The choice lives in
  * <meta name="color-scheme">, which CSS maps to `color-scheme` on :root.
+ * Following the guidance, the control lives on the settings page (three
+ * explicit states) rather than as a persistent toggle in the header.
  */
 export class ThemeController {
   static readonly KEY = "color-scheme";
@@ -30,29 +28,6 @@ export class ThemeController {
       if (event.key === ThemeController.KEY || event.key === null)
         this.#apply(ThemeController.#read(), false);
     });
-  }
-
-  get resolved(): Scheme {
-    switch (this.choice) {
-      case ThemeChoice.System:
-        return this.systemDark ? ThemeChoice.Dark : ThemeChoice.Light;
-      case ThemeChoice.Light:
-      case ThemeChoice.Dark:
-        return this.choice;
-      default:
-        return ExhaustiveCheck.never(this.choice);
-    }
-  }
-
-  /**
-   * Two-state toggle for the header: switch to the opposite of what is shown.
-   * Landing on the system scheme removes the override instead of pinning it.
-   */
-  toggle(): void {
-    const target: Scheme =
-      this.resolved === ThemeChoice.Dark ? ThemeChoice.Light : ThemeChoice.Dark;
-    const system: Scheme = this.systemDark ? ThemeChoice.Dark : ThemeChoice.Light;
-    this.set(target === system ? ThemeChoice.System : target);
   }
 
   /** Three-state choice for the settings page. */
