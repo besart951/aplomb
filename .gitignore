@@ -31,3 +31,9 @@ dist-ssr
 
 # AI agent worktrees
 .claude/worktrees/
+
+# Build output
+.svelte-kit
+apps/web/build
+apps/desktop/src-tauri/target
+apps/desktop/src-tauri/gen
