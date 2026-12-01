@@ -6,6 +6,37 @@ const MON = Fixture.MONDAY;
 const TUE = MON.plusDays(1);
 
 describe("planning", () => {
+  test("finished tasks stay on the day and sink to the bottom in completion order", () => {
+    const f = new Fixture();
+    const a = f.task("a", null);
+    const b = f.task("b", null);
+    f.task("c", null);
+    f.ws.tasks.complete(b.id);
+    f.minutes(1);
+    f.ws.tasks.complete(a.id);
+    expect(f.ws.tasks.on(MON).map((t) => t.title)).toEqual(["c", "b", "a"]);
+  });
+
+  test("completing again keeps the first completion time", () => {
+    const f = new Fixture();
+    const a = f.task("a", null);
+    f.ws.tasks.complete(a.id);
+    const first = f.ws.tasks.get(a.id)?.completedAt;
+    f.minutes(30);
+    f.ws.tasks.complete(a.id);
+    expect(f.ws.tasks.get(a.id)?.completedAt).toBe(first);
+  });
+
+  test("the pool board keeps tasks finished today, at the bottom", () => {
+    const f = new Fixture();
+    const done = f.task("done", null, null);
+    f.task("open", null, null);
+    f.ws.tasks.complete(done.id);
+    expect(f.ws.tasks.poolWithFinished(MON).map((t) => t.title)).toEqual(["open", "done"]);
+    expect(f.ws.tasks.poolWithFinished(TUE).map((t) => t.title)).toEqual(["open"]);
+    expect(f.ws.tasks.pool().map((t) => t.title)).toEqual(["open"]);
+  });
+
   test("top and bottom insertion order within a section (FR-16)", () => {
     const f = new Fixture();
     const q = f.quest();

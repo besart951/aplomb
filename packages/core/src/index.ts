@@ -26,6 +26,7 @@ export * from "./store/EntityRepository.ts";
 export * from "./store/SyncProtocol.ts";
 
 export * from "./planning/OrderKeys.ts";
+export * from "./planning/CompletionOrder.ts";
 export * from "./planning/TaskQueue.ts";
 export * from "./planning/Section.ts";
 
