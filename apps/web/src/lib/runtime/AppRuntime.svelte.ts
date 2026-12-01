@@ -15,6 +15,7 @@ import {
 } from "@aplomb/core";
 import { I18n } from "../i18n/I18n.svelte.ts";
 import { ApiBaseUrl } from "./ApiBaseUrl.ts";
+import { DesktopUpdater } from "./DesktopUpdater.svelte.ts";
 
 /**
  * Reactive bridge between the framework-free domain and Svelte. Every store
@@ -25,6 +26,7 @@ export class AppRuntime {
   static readonly SYNC_INTERVAL_MS = 60_000;
 
   readonly i18n = new I18n();
+  readonly updater = new DesktopUpdater();
   readonly server: ApiBaseUrl;
   readonly app: ClientApp;
   revision = $state(0);
@@ -66,6 +68,7 @@ export class AppRuntime {
     });
     const runtime = new AppRuntime(app, server);
     runtime.#startTimers();
+    runtime.updater.start();
     AppRuntime.#installOffline();
     return runtime;
   }
