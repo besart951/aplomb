@@ -1,0 +1,25 @@
+{
+  "name": "aplomb",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aplomb – opinionated task and time system: quests first, everything else is a bonus.",
+  "type": "module",
+  "scripts": {
+    "ready": "vp check && vp run -r test && vp run -r build",
+    "dev": "vp run @aplomb/web#dev",
+    "prepare": "vp config"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "10.28.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}
