@@ -1,4 +1,4 @@
-import { DateRange, LocalDate, type Task } from "@aplomb/core";
+import { DateRange, ExhaustiveCheck, LocalDate, type Task } from "@aplomb/core";
 import { SortableBoard, type DropTarget } from "#lib/dnd/SortableBoard.ts";
 import type { AppRuntime } from "#lib/runtime/AppRuntime.svelte.ts";
 
@@ -63,6 +63,8 @@ export class PlanView {
         return [...tasks].sort((a, b) => b.daysInPool(today) - a.daysInPool(today));
       case PoolSort.Postponed:
         return [...tasks].sort((a, b) => b.postponeCount - a.postponeCount);
+      default:
+        return ExhaustiveCheck.never(this.poolSort);
     }
   }
 
