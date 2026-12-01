@@ -219,6 +219,8 @@ export const de: Catalog = {
   "recurring.empty": "Keine wiederkehrenden Aufgaben.",
   "recurring.remove": "Entfernen",
 
+  "update.ready": "Aplomb {version} ist installiert.",
+  "update.restart": "Jetzt neu starten",
   "common.close": "Schliessen",
   "common.delete": "Löschen",
   "common.save": "Speichern",
