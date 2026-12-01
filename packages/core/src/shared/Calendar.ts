@@ -7,6 +7,8 @@ export interface Calendar {
   startOf(date: LocalDate): number;
   /** Minutes since local midnight for an instant (for timelines). */
   minuteOfDay(epochMs: number): number;
+  /** Instant of a wall-clock time on a day (correct on daylight-saving days). */
+  instantAt(date: LocalDate, minuteOfDay: number): number;
 }
 
 /** Uses the host time zone (browser / OS). */
@@ -24,6 +26,16 @@ export class SystemCalendar implements Calendar {
     const d = new Date(epochMs);
     return d.getHours() * 60 + d.getMinutes();
   }
+
+  instantAt(date: LocalDate, minuteOfDay: number): number {
+    return new Date(
+      date.year,
+      date.month - 1,
+      date.day,
+      Math.floor(minuteOfDay / 60),
+      minuteOfDay % 60,
+    ).getTime();
+  }
 }
 
 /** UTC calendar: deterministic for tests and for the server. */
@@ -40,5 +52,15 @@ export class UtcCalendar implements Calendar {
   minuteOfDay(epochMs: number): number {
     const d = new Date(epochMs);
     return d.getUTCHours() * 60 + d.getUTCMinutes();
+  }
+
+  instantAt(date: LocalDate, minuteOfDay: number): number {
+    return Date.UTC(
+      date.year,
+      date.month - 1,
+      date.day,
+      Math.floor(minuteOfDay / 60),
+      minuteOfDay % 60,
+    );
   }
 }

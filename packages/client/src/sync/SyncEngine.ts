@@ -130,6 +130,7 @@ export class SyncEngine {
     await this.#persister.flushed();
     await this.#persistence.setMeta(SyncEngine.CURSOR_KEY, result.value.cursor);
     if (applied.length > 0) this.remoteApplied.emit(applied.length);
+    if (result.value.more) this.#again = true;
     this.#set(SyncStatus.Idle);
   }
 

@@ -216,6 +216,8 @@ export const en = {
   "recurring.empty": "No recurring tasks.",
   "recurring.remove": "Remove",
 
+  "update.ready": "Aplomb {version} is installed.",
+  "update.restart": "Restart now",
   "common.close": "Close",
   "common.delete": "Delete",
   "common.save": "Save",

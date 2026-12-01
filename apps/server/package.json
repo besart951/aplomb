@@ -1,0 +1,25 @@
+{
+  "name": "@aplomb/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vpx --watch src/main.ts",
+    "build": "vp pack",
+    "start": "node dist/main.mjs",
+    "test": "vp test",
+    "dev:local": "vpx tests/dev-server.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23",
+    "postgres": "^4.2.0"
+  },
+  "devDependencies": {
+    "@aplomb/core": "workspace:*",
+    "@electric-sql/pglite": "^0.6.1",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

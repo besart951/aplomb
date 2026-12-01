@@ -22,7 +22,7 @@
 
   const instant = (day: string, time: string) => {
     const [h = "0", m = "0"] = time.split(":");
-    return calendar.startOf(LocalDate.parse(day)) + (Number(h) * 60 + Number(m)) * 60_000;
+    return calendar.instantAt(LocalDate.parse(day), Number(h) * 60 + Number(m));
   };
 
   export function create(day: LocalDate): void {

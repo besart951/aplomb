@@ -8,6 +8,7 @@
   import HelpMenu from "./HelpMenu.svelte";
   import IdlePrompt from "./IdlePrompt.svelte";
   import Announcer from "./Announcer.svelte";
+  import UpdateBanner from "./UpdateBanner.svelte";
 
   const { runtime, children }: { runtime: AppRuntime; children: Snippet } = $props();
   // svelte-ignore state_referenced_locally
@@ -44,3 +45,4 @@
 {/if}
 <IdlePrompt />
 <Announcer />
+<UpdateBanner />

@@ -6,6 +6,7 @@ import {
   HybridTimestamp,
   LocalDate,
   ManualClock,
+  UtcCalendar,
 } from "../src/index.ts";
 
 describe("LocalDate", () => {
@@ -25,6 +26,15 @@ describe("LocalDate", () => {
     const week = DateRange.weekOf(LocalDate.parse("2026-11-12"));
     expect(week.key()).toBe("2026-11-09..2026-11-15");
     expect(week.toArray()).toHaveLength(7);
+  });
+});
+
+describe("Calendar", () => {
+  test("wall-clock instants", () => {
+    const utc = new UtcCalendar();
+    const at = utc.instantAt(LocalDate.parse("2026-03-29"), 9 * 60 + 30);
+    expect(utc.minuteOfDay(at)).toBe(570);
+    expect(utc.dateOf(at).toString()).toBe("2026-03-29");
   });
 });
 
