@@ -23,6 +23,7 @@ export * from "./domain/Note.ts";
 export * from "./store/Collections.ts";
 export * from "./store/RecordStore.ts";
 export * from "./store/EntityRepository.ts";
+export * from "./store/SyncProtocol.ts";
 
 export * from "./planning/OrderKeys.ts";
 export * from "./planning/TaskQueue.ts";
