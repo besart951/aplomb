@@ -19,7 +19,9 @@ Aplomb is a local-first task and time system. Read `docs/requirements.csv` for t
 7. Entities protect their invariants: private state, intention-revealing methods (`task.scheduleOn(day)`, not `task.day = …`), `toSnapshot()` / `fromSnapshot()` for persistence.
 8. Keep it pragmatic: a pattern must remove a smell or an `if` chain, not decorate code.
 
-Patterns in use (see https://refactoring.guru/design-patterns): **State** (focus timer), **Command** (user mutations and undo), **Observer** (domain events → UI and sync outbox), **Strategy** (KPI calculators, next-task selection), **Repository**, **Factory**, **Facade** (application services per module), **Composite** (review report sections).
+9. No TypeScript parameter properties or enums (erasable syntax only); use explicit fields and `as const` objects.
+
+Patterns in use (see https://refactoring.guru/design-patterns): **State** (focus timer), **Observer** (`RecordStore.changes` → persistence, sync outbox, UI), **Strategy** (`QueueStrategy` for the focus queue), **Repository** + **Data Mapper** (`EntityRepository` + mappers), **Facade** (`Workspace` and one application service per module), **Flyweight** (stateless timer states), **Adapter** (IndexedDB/HTTP/Postgres in the apps).
 
 ## Review checklist (every PR)
 
