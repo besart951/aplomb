@@ -1,3 +1,6 @@
+import { AutoScroller } from "./AutoScroller.ts";
+import { DropPlaceholder } from "./DropPlaceholder.ts";
+
 /** Where an item was dropped: the target zone and its new neighbours. */
 export interface DropTarget {
   readonly itemId: string;
@@ -15,22 +18,33 @@ interface ActiveDrag {
   readonly handle: HTMLElement;
   readonly startX: number;
   readonly startY: number;
+  readonly placeholder: DropPlaceholder;
+  readonly origin: {
+    readonly zone: HTMLElement;
+    readonly beforeId: string | null;
+    readonly afterId: string | null;
+  };
   target: DropTarget | null;
+  x: number;
+  y: number;
 }
 
 /**
  * Pointer and keyboard reordering across one or more lists (zones), following
- * the Modern Web Guidance drag-and-drop pattern: dedicated handles, pointer
- * capture, a drop marker instead of live shifting, Escape to cancel and
- * Alt + arrow keys as keyboard alternative. Markup contract:
- * `[data-zone=id]` (with `data-zone-order`) › `[data-item=id]` › `[data-handle]`.
+ * the Modern Web Guidance drag-and-drop pattern (dedicated handle, pointer
+ * capture, one followed pointer, layout-based targets, Escape cancels, auto
+ * scroll, Alt + arrows for the keyboard). Feedback uses the "reserve space"
+ * option: the item lifts out of the list, its slot collapses and a checkered
+ * placeholder opens where it will land while the others move aside.
+ * Markup contract: `[data-zone=id]` (with `data-zone-order`) › `[data-item=id]` › `[data-handle]`.
  */
 export class SortableBoard {
   readonly #onDrop: DropHandler;
   readonly #announce: (label: string, position: number) => void;
+  readonly #scroller = new AutoScroller(() => this.#retarget());
   #root: HTMLElement | null = null;
   #drag: ActiveDrag | null = null;
-  #markerZone: HTMLElement | null = null;
+  #hoverZone: HTMLElement | null = null;
 
   constructor(onDrop: DropHandler, announce: (label: string, position: number) => void) {
     this.#onDrop = onDrop;
@@ -55,34 +69,68 @@ export class SortableBoard {
     if (event.button !== 0 || this.#drag) return;
     const handle = (event.target as Element).closest<HTMLElement>("[data-handle]");
     const item = handle?.closest<HTMLElement>("[data-item]");
-    if (!handle || !item) return;
+    const zone = item?.closest<HTMLElement>("[data-zone]");
+    if (!handle || !item || !zone) return;
     event.preventDefault();
     handle.setPointerCapture(event.pointerId);
+
+    const rect = item.getBoundingClientRect();
+    const placeholder = new DropPlaceholder(rect.height);
+    const siblings = this.#items(zone);
+    const index = siblings.indexOf(item);
+    zone.insertBefore(placeholder.element, item);
+    SortableBoard.#lift(item, rect);
     this.#drag = {
       pointerId: event.pointerId,
       item,
       handle,
       startX: event.clientX,
       startY: event.clientY,
+      placeholder,
+      origin: {
+        zone,
+        beforeId: siblings[index - 1]?.dataset["item"] ?? null,
+        afterId: siblings[index + 1]?.dataset["item"] ?? null,
+      },
       target: null,
+      x: event.clientX,
+      y: event.clientY,
     };
-    item.classList.add("drag-lifted");
     document.documentElement.classList.add("is-dragging");
     document.addEventListener("pointermove", this.#move);
     document.addEventListener("pointerup", this.#up);
     document.addEventListener("pointercancel", this.#cancel);
     document.addEventListener("keydown", this.#escape);
     handle.addEventListener("lostpointercapture", this.#cancel);
+    this.#scroller.start(SortableBoard.#scrollParent(this.#root));
   };
 
   readonly #move = (event: PointerEvent): void => {
     const drag = this.#drag;
     if (!drag || event.pointerId !== drag.pointerId) return;
-    drag.item.style.translate = `${event.clientX - drag.startX}px ${event.clientY - drag.startY}px`;
-    const zone = this.#zoneAt(event.clientX, event.clientY);
-    drag.target = zone ? this.#targetIn(zone, drag.item, event.clientY) : null;
-    this.#showMarker(zone, drag.target);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    drag.item.style.translate = `${drag.x - drag.startX}px ${drag.y - drag.startY}px`;
+    this.#scroller.track(drag.x, drag.y);
+    this.#retarget();
   };
+
+  /** Finds the destination for the current pointer and opens the placeholder there. */
+  #retarget(): void {
+    const drag = this.#drag;
+    if (!drag) return;
+    const zone = this.#zoneAt(drag.x, drag.y);
+    this.#highlight(zone);
+    if (!zone) return;
+    const siblings = this.#items(zone).filter((el) => el !== drag.item);
+    const found = siblings.findIndex((el) => {
+      const r = el.getBoundingClientRect();
+      return drag.y < r.top + r.height / 2;
+    });
+    const index = found === -1 ? siblings.length : found;
+    drag.target = this.#targetAt(zone, drag.item, siblings, index);
+    drag.placeholder.moveTo(zone, siblings[index] ?? null);
+  }
 
   readonly #up = (event: PointerEvent): void => {
     const drag = this.#drag;
@@ -90,7 +138,7 @@ export class SortableBoard {
     const target = drag.target;
     const released = drag.item.getBoundingClientRect();
     const id = drag.item.dataset["item"] ?? "";
-    const moves = target !== null && !this.#isNoop(drag.item, target);
+    const moves = target !== null && !this.#isNoop(drag, target);
     if (moves) drag.item.dataset["landing"] = "";
     this.#end();
     if (target && moves) this.#commit(drag.item, target);
@@ -103,6 +151,10 @@ export class SortableBoard {
     const released = drag.item.getBoundingClientRect();
     this.#end();
     this.#land(drag.item.dataset["item"] ?? "", released);
+  };
+
+  readonly #escape = (event: KeyboardEvent): void => {
+    if (event.key === "Escape") this.#cancel();
   };
 
   /** Animates the item from where it was released to its final slot (drag-end animation). */
@@ -125,10 +177,6 @@ export class SortableBoard {
       );
     });
   }
-
-  readonly #escape = (event: KeyboardEvent): void => {
-    if (event.key === "Escape") this.#cancel();
-  };
 
   readonly #key = (event: KeyboardEvent): void => {
     if (!event.altKey) return;
@@ -175,20 +223,47 @@ export class SortableBoard {
 
   #end(): void {
     const drag = this.#drag;
+    this.#scroller.stop();
     if (drag) {
-      drag.item.classList.remove("drag-lifted");
-      drag.item.style.translate = "";
+      drag.placeholder.remove();
+      SortableBoard.#drop(drag.item);
       drag.handle.removeEventListener("lostpointercapture", this.#cancel);
       if (drag.handle.hasPointerCapture(drag.pointerId))
         drag.handle.releasePointerCapture(drag.pointerId);
     }
     this.#drag = null;
-    this.#showMarker(null, null);
+    this.#highlight(null);
     document.documentElement.classList.remove("is-dragging");
     document.removeEventListener("pointermove", this.#move);
     document.removeEventListener("pointerup", this.#up);
     document.removeEventListener("pointercancel", this.#cancel);
     document.removeEventListener("keydown", this.#escape);
+  }
+
+  /** Takes the item out of the flow at its current position so its slot can collapse. */
+  static #lift(item: HTMLElement, rect: DOMRect): void {
+    Object.assign(item.style, {
+      position: "fixed",
+      left: `${rect.left}px`,
+      top: `${rect.top}px`,
+      width: `${rect.width}px`,
+      margin: "0",
+    });
+    item.classList.add("drag-lifted");
+  }
+
+  static #drop(item: HTMLElement): void {
+    for (const property of ["position", "left", "top", "width", "margin", "translate"] as const) {
+      item.style.removeProperty(property);
+    }
+    item.classList.remove("drag-lifted");
+  }
+
+  #highlight(zone: HTMLElement | null): void {
+    if (this.#hoverZone === zone) return;
+    this.#hoverZone?.removeAttribute("data-drop-target");
+    zone?.setAttribute("data-drop-target", "");
+    this.#hoverZone = zone;
   }
 
   #zoneAt(x: number, y: number): HTMLElement | null {
@@ -199,16 +274,6 @@ export class SortableBoard {
         return x >= r.left && x <= r.right && y >= r.top - 24 && y <= r.bottom + 48;
       }) ?? null
     );
-  }
-
-  /** Destination from layout midpoints, not from event.target (pointer capture redirects it). */
-  #targetIn(zone: HTMLElement, item: HTMLElement, clientY: number): DropTarget {
-    const siblings = this.#items(zone).filter((el) => el !== item);
-    const index = siblings.findIndex((el) => {
-      const r = el.getBoundingClientRect();
-      return clientY < r.top + r.height / 2;
-    });
-    return this.#targetAt(zone, item, siblings, index === -1 ? siblings.length : index);
   }
 
   #targetAt(
@@ -227,57 +292,16 @@ export class SortableBoard {
     };
   }
 
-  #isNoop(item: HTMLElement, target: DropTarget): boolean {
-    const zone = item.closest<HTMLElement>("[data-zone]");
-    if (zone?.dataset["zone"] !== target.zoneId) return false;
-    const list = this.#items(zone);
-    const index = list.indexOf(item);
+  #isNoop(drag: ActiveDrag, target: DropTarget): boolean {
     return (
-      list[index - 1]?.dataset["item"] === (target.beforeId ?? undefined) &&
-      list[index + 1]?.dataset["item"] === (target.afterId ?? undefined)
+      drag.origin.zone.dataset["zone"] === target.zoneId &&
+      drag.origin.beforeId === target.beforeId &&
+      drag.origin.afterId === target.afterId
     );
-  }
-
-  #showMarker(zone: HTMLElement | null, target: DropTarget | null): void {
-    if (this.#markerZone && this.#markerZone !== zone) {
-      this.#markerZone.removeAttribute("data-drop");
-      this.#markerZone.removeAttribute("data-drop-target");
-    }
-    this.#markerZone = zone;
-    if (zone && this.#drag) zone.setAttribute("data-drop-target", "");
-    if (!zone || !target || (this.#drag && this.#isNoop(this.#drag.item, target))) {
-      zone?.removeAttribute("data-drop");
-      return;
-    }
-    const zoneRect = zone.getBoundingClientRect();
-    zone.setAttribute("data-drop", "");
-    zone.style.setProperty("--drop-x", `${zoneRect.left}px`);
-    zone.style.setProperty("--drop-y", `${this.#markerY(zone, target)}px`);
-    zone.style.setProperty("--drop-w", `${zoneRect.width}px`);
-  }
-
-  /** Centre of the gap between the new neighbours. */
-  #markerY(zone: HTMLElement, target: DropTarget): number {
-    const before = target.beforeId
-      ? this.#find(zone, target.beforeId)?.getBoundingClientRect()
-      : undefined;
-    const after = target.afterId
-      ? this.#find(zone, target.afterId)?.getBoundingClientRect()
-      : undefined;
-    if (before && after) return (before.bottom + after.top) / 2;
-    if (after) return after.top - 3;
-    if (before) return before.bottom + 3;
-    return zone.getBoundingClientRect().top + 8;
   }
 
   #items(zone: HTMLElement): HTMLElement[] {
-    return [...zone.querySelectorAll<HTMLElement>(":scope [data-item]")].filter(
-      (el) => el.closest("[data-zone]") === zone,
-    );
-  }
-
-  #find(zone: HTMLElement, id: string): HTMLElement | null {
-    return zone.querySelector<HTMLElement>(`[data-item="${CSS.escape(id)}"]`);
+    return [...zone.querySelectorAll<HTMLElement>(":scope > [data-item]")];
   }
 
   #adjacentZone(zone: HTMLElement, step: number): HTMLElement | null {
@@ -285,5 +309,13 @@ export class SortableBoard {
       (a, b) => Number(a.dataset["zoneOrder"] ?? 0) - Number(b.dataset["zoneOrder"] ?? 0),
     );
     return zones[zones.indexOf(zone) + step] ?? null;
+  }
+
+  static #scrollParent(element: HTMLElement | null): HTMLElement | null {
+    for (let el = element; el; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth && /(auto|scroll)/.test(getComputedStyle(el).overflowX))
+        return el;
+    }
+    return null;
   }
 }

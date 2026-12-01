@@ -153,7 +153,10 @@ export class AppRuntime {
       window.isSecureContext &&
       location.protocol.startsWith("http")
     ) {
-      void navigator.serviceWorker.register("/service-worker.js");
+      // Vite serves the worker as an ES module during development, bundled as a classic script in builds.
+      void navigator.serviceWorker.register("/service-worker.js", {
+        type: import.meta.env.DEV ? "module" : "classic",
+      });
     }
     void navigator.storage?.persist?.();
   }

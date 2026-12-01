@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { LocalDate, RecurrenceKind } from "../src/index.ts";
+import { LocalDate, Locale, RecurrenceKind, Settings } from "../src/index.ts";
 import { Fixture } from "./Fixture.ts";
 
 const MON = Fixture.MONDAY;
@@ -122,6 +122,14 @@ describe("planning", () => {
     f.ws.tasks.remove(today.id);
     f.ws.startDay();
     expect(f.ws.tasks.on(LocalDate.parse("2026-11-09"))).toHaveLength(0);
+  });
+});
+
+describe("settings", () => {
+  test("legacy German locale is read as Swiss German", () => {
+    const f = new Fixture();
+    f.ws.store.put("settings", { ...Settings.DEFAULTS, locale: "de" as Locale });
+    expect(f.ws.settings.current().locale).toBe(Locale.DeCh);
   });
 });
 

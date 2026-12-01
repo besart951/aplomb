@@ -61,7 +61,7 @@
   <NavBar onsearch={() => palette?.open()} />
 {/if}
 
-<main id="main" class={focusMode ? "" : "mx-auto w-full max-w-[1400px] px-4 pb-24 pt-6 sm:px-6"}>
+<main id="main" class={focusMode ? "" : "mx-auto w-full max-w-[1400px] px-(--page-gutter) pb-24 pt-6"}>
   {@render children()}
 </main>
 

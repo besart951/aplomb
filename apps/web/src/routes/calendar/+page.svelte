@@ -38,7 +38,7 @@
   </div>
 </div>
 
-<div class="mt-6 overflow-x-auto">
+<div class="scroll-row mt-4">
   <div class="grid min-w-[900px] grid-cols-7 gap-px rounded-md bg-seam">
     {#each view.week.days as day, i (day.date.toString())}
       {@const today = day.date.equals(rt.today)}

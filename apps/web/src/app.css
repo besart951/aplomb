@@ -112,27 +112,24 @@ html.is-dragging * {
   cursor: grabbing !important;
 }
 
-[data-drop]::after {
-  content: "";
-  position: fixed;
-  pointer-events: none;
-  left: var(--drop-x);
-  top: calc(var(--drop-y) - 1px);
-  width: var(--drop-w);
-  height: 2px;
-  background: var(--color-plumb);
-  border-radius: 1px;
-}
+/* The slot where a dragged item will land: a checkered placeholder that pushes the others aside. */
+[data-placeholder] {
+  list-style: none;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed color-mix(in oklab, var(--color-plumb) 55%, transparent);
+  background: repeating-conic-gradient(
+      color-mix(in oklab, var(--color-plumb) 13%, transparent) 0 25%,
+      transparent 0 50%
+    )
+    0 0 / 12px 12px;
 
-@media (forced-colors: active) {
-  [data-drop]::after {
-    background: Highlight;
+  @media (forced-colors: active) {
+    border-color: Highlight;
   }
 }
 
 .drag-lifted {
-  position: relative;
-  z-index: 20;
+  z-index: 50;
   pointer-events: none;
   scale: 1.02;
   box-shadow: 0 12px 32px light-dark(rgb(23 25 30 / 0.18), rgb(0 0 0 / 0.5));
@@ -359,5 +356,98 @@ dialog[open]:where(:not([data-closing]))::backdrop {
   }
   100% {
     box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+/* ---------- Running task: a light runs around the border ---------- */
+@property --laser-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.running-laser {
+  position: relative;
+  border-color: color-mix(in oklab, var(--color-plumb) 35%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-plumb) 18%, transparent),
+    0 0 18px -6px var(--color-plumb);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: var(--color-plumb);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  /* Two laps (under five seconds, so no pause control is needed), then the border stays lit. */
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      background: conic-gradient(
+        from var(--laser-angle),
+        transparent 0deg 250deg,
+        color-mix(in oklab, var(--color-plumb) 40%, transparent) 300deg,
+        var(--color-plumb) 350deg,
+        transparent 360deg
+      );
+      animation:
+        laser-lap 2.2s linear 2,
+        laser-settle 1ms 4.4s forwards;
+    }
+  }
+
+  @media (forced-colors: active) {
+    outline: 2px solid Highlight;
+  }
+}
+
+@keyframes laser-lap {
+  to {
+    --laser-angle: 360deg;
+  }
+}
+
+@keyframes laser-settle {
+  from,
+  to {
+    background: var(--color-plumb);
+  }
+}
+
+:root {
+  --page-gutter: 1rem;
+
+  @media (width >= 40rem) {
+    --page-gutter: 1.5rem;
+  }
+}
+
+/* ---------- Horizontal rows (plan board, calendar week) ---------- */
+/* Padding inside the scroller keeps focus rings and the today ring from being clipped;
+   the negative margin lines the content up with the page again. */
+.scroll-row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding: 0.5rem var(--page-gutter) 1rem;
+  scroll-padding-inline: var(--page-gutter);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-seam) transparent;
+}
+
+@media (width < 48rem) {
+  .scroll-row:has(> .board-column) {
+    scroll-snap-type: x mandatory;
+  }
+
+  .scroll-row > .board-column {
+    inline-size: min(85vw, 20rem);
+    scroll-snap-align: start;
   }
 }

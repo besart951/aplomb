@@ -21,7 +21,7 @@
         : await rt.app.auth.signUp({ email, password, name });
     busy = false;
     if (!result.ok) {
-      error = t("auth.failed", { message: result.error.message });
+      error = t(mode === "signIn" ? "auth.failed" : "auth.signUpFailed", { message: result.error.message });
       return;
     }
     if (result.value.reload) location.assign("/");

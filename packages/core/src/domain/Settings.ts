@@ -1,11 +1,22 @@
 import { Duration } from "../shared/Duration.ts";
 import type { Weekday } from "../shared/LocalDate.ts";
 
+/** BCP 47 tags; German is the Swiss variant (ss instead of ß, Swiss number and date formats). */
 export const Locale = {
   En: "en",
-  De: "de",
+  DeCh: "de-CH",
 } as const;
 export type Locale = (typeof Locale)[keyof typeof Locale];
+
+export class Locales {
+  static readonly ALL: readonly Locale[] = [Locale.En, Locale.DeCh];
+
+  /** Accepts stored values from older versions ("de") and unknown tags. */
+  static normalize(value: string | undefined): Locale {
+    if (value === Locale.DeCh || value === "de") return Locale.DeCh;
+    return Locale.En;
+  }
+}
 
 export interface SettingsSnapshot {
   readonly id: "settings";
@@ -41,7 +52,8 @@ export class Settings {
   }
 
   static fromSnapshot(snapshot: SettingsSnapshot | undefined): Settings {
-    return new Settings({ ...Settings.DEFAULTS, ...snapshot });
+    const merged = { ...Settings.DEFAULTS, ...snapshot };
+    return new Settings({ ...merged, locale: Locales.normalize(merged.locale) });
   }
 
   get locale(): Locale {
