@@ -3,12 +3,17 @@ packages:
   - packages/*
   - tools/*
 
-catalogMode: prefer
-
 catalog:
+  "@floating-ui/dom": ^1.8.0
+  "@tiptap/extension-list": ^3.35.1
+  "@tiptap/extensions": ^3.35.1
+  "@tiptap/suggestion": ^3.35.1
   "@types/node": ^26.6.5
   typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vite-plus: 1.8.0
+
+catalogMode: prefer
+
 overrides:
   vite@*: "catalog:"

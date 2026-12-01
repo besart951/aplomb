@@ -1,6 +1,10 @@
 <script lang="ts">
   import { Editor } from "@tiptap/core";
   import StarterKit from "@tiptap/starter-kit";
+  import { TaskItem, TaskList } from "@tiptap/extension-list";
+  import { Placeholder } from "@tiptap/extensions";
+  import { SlashMenu } from "#lib/editor/SlashMenu.svelte.ts";
+  import SlashMenuView from "#lib/editor/SlashMenu.svelte";
   import { onDestroy, onMount } from "svelte";
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import type { MessageKey } from "#lib/i18n/en.ts";
@@ -14,6 +18,7 @@
   let editor = $state<Editor>();
   let tick = $state(0);
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  const slash = new SlashMenu(t);
 
   interface Tool {
     readonly key: MessageKey;
@@ -25,7 +30,7 @@
   const tools: readonly (readonly Tool[])[] = [
     [
       { key: "editor.paragraph", glyph: "¶", active: () => !!editor?.isActive("paragraph"), run: (e) => e.chain().focus().setParagraph().run() },
-      { key: "editor.heading", glyph: "H", active: () => !!editor?.isActive("heading", { level: 3 }), run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run() },
+      { key: "editor.heading", glyph: "H", active: () => !!editor?.isActive("heading"), run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
     ],
     [
       { key: "editor.bold", glyph: "B", active: () => !!editor?.isActive("bold"), run: (e) => e.chain().focus().toggleBold().run() },
@@ -37,6 +42,7 @@
       { key: "editor.quote", glyph: "❝", active: () => !!editor?.isActive("blockquote"), run: (e) => e.chain().focus().toggleBlockquote().run() },
       { key: "editor.bullets", glyph: "•", active: () => !!editor?.isActive("bulletList"), run: (e) => e.chain().focus().toggleBulletList().run() },
       { key: "editor.numbers", glyph: "1.", active: () => !!editor?.isActive("orderedList"), run: (e) => e.chain().focus().toggleOrderedList().run() },
+      { key: "editor.todo", glyph: "☐", active: () => !!editor?.isActive("taskList"), run: (e) => e.chain().focus().toggleTaskList().run() },
       { key: "editor.link", glyph: "↗", active: () => !!editor?.isActive("link"), run: (e) => toggleLink(e) },
     ],
   ];
@@ -54,7 +60,16 @@
     if (!host) return;
     editor = new Editor({
       element: host,
-      extensions: [StarterKit.configure({ heading: { levels: [3] }, link: { openOnClick: false, autolink: true } })],
+      extensions: [
+        StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, autolink: true } }),
+        TaskList,
+        TaskItem.configure({
+          nested: true,
+          a11y: { checkboxLabel: (node) => rt.i18n.t("editor.checklistItem", { title: node.textContent }) },
+        }),
+        Placeholder.configure({ placeholder: t("editor.placeholder") }),
+        slash.extension(),
+      ],
       content: html,
       editorProps: {
         attributes: { class: "note-body", "aria-label": t("focus.notes"), "aria-multiline": "true", role: "textbox" },
@@ -114,6 +129,7 @@
   </div>
   <div bind:this={host} class="min-h-40 px-4 py-3"></div>
 </div>
+<SlashMenuView menu={slash} />
 
 <style>
   :global(.note-body) {
@@ -121,12 +137,63 @@
     min-height: 9rem;
     line-height: 1.6;
   }
-  :global(.note-body:empty::before) {
+  :global(.note-body p.is-editor-empty:first-child::before) {
+    content: attr(data-placeholder);
+    float: inline-start;
+    block-size: 0;
     color: var(--color-dim);
+    pointer-events: none;
+  }
+  :global(.note-body :is(h1, h2, h3)) {
+    line-height: 1.25;
+    margin: 1rem 0 0.25rem;
+  }
+  :global(.note-body h1) {
+    font-size: var(--text-2xl);
+  }
+  :global(.note-body h2) {
+    font-size: var(--text-xl);
   }
   :global(.note-body h3) {
     font-size: var(--text-lg);
-    margin: 0.75rem 0 0.25rem;
+  }
+  :global(.note-body hr) {
+    border: 0;
+    border-block-start: 1px solid var(--color-seam);
+    margin: 1rem 0;
+  }
+  :global(.note-body hr.ProseMirror-selectednode) {
+    border-color: var(--color-plumb);
+  }
+  :global(.note-body pre) {
+    background: var(--color-raised);
+    border-radius: var(--radius-md);
+    padding: 0.625rem 0.75rem;
+    overflow-x: auto;
+  }
+  :global(.note-body pre code) {
+    background: none;
+    padding: 0;
+  }
+  :global(.note-body ul[data-type="taskList"]) {
+    list-style: none;
+    padding-left: 0.125rem;
+  }
+  :global(.note-body ul[data-type="taskList"] > li) {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+  :global(.note-body ul[data-type="taskList"] > li > label) {
+    flex-shrink: 0;
+    translate: 0 0.15em;
+  }
+  :global(.note-body ul[data-type="taskList"] > li > div) {
+    flex: 1;
+  }
+  :global(.note-body ul[data-type="taskList"] > li[data-checked="true"] > div) {
+    color: var(--color-dim);
+    text-decoration: line-through;
   }
   :global(.note-body p) {
     margin: 0.375rem 0;
