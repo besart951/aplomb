@@ -1,6 +1,7 @@
 import { Task } from "../domain/Task.ts";
 import { TaskEventKind, type TaskTransition } from "../domain/TaskEvent.ts";
 import { TaskPlacement } from "../domain/TaskPlacement.ts";
+import { CompletionOrder } from "../planning/CompletionOrder.ts";
 import { OrderKeys } from "../planning/OrderKeys.ts";
 import { ExhaustiveCheck } from "../shared/ExhaustiveCheck.ts";
 import type { DateRange } from "../shared/DateRange.ts";
@@ -49,12 +50,22 @@ export class TaskService {
     return this.#ctx.repos.tasks.all();
   }
 
+  /** Tasks of a day; completed ones stay, at the bottom. */
   on(day: LocalDate): Task[] {
-    return OrderKeys.sorted(this.all().filter((t) => t.placement.isOn(day)));
+    return CompletionOrder.sorted(this.all().filter((t) => t.placement.isOn(day)));
   }
 
   pool(): Task[] {
     return OrderKeys.sorted(this.all().filter((t) => t.isInPool() && !t.isDone()));
+  }
+
+  /** The pool as shown on the board: open tasks, then those finished today at the bottom. */
+  poolWithFinished(today: LocalDate): Task[] {
+    const finishedToday = (t: Task) =>
+      t.completedAt !== null && this.#ctx.calendar.dateOf(t.completedAt).equals(today);
+    return CompletionOrder.sorted(
+      this.all().filter((t) => t.isInPool() && (!t.isDone() || finishedToday(t))),
+    );
   }
 
   add(input: NewTaskInput): Result<Task, AppError> {
@@ -85,7 +96,9 @@ export class TaskService {
     this.#update(id, (task) => task.assignQuest(questId));
   }
 
+  /** Completing twice keeps the first completion time (you may keep working on a finished task). */
   complete(id: string): void {
+    if (this.get(id)?.isDone()) return;
     this.#transition(id, (task) => task.complete(this.#ctx.now()));
   }
 

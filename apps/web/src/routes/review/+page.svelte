@@ -3,6 +3,7 @@
   import { ReviewView } from "#lib/views/ReviewView.svelte.ts";
   import ColumnChart from "#lib/ui/ColumnChart.svelte";
   import BarList from "#lib/ui/BarList.svelte";
+  import DailyGoalHistory from "#lib/goals/DailyGoalHistory.svelte";
   import { QuestColors } from "#lib/ui/QuestColors.ts";
 
   const rt = RuntimeContext.get();
@@ -111,6 +112,11 @@
     </ul>
   </section>
 </div>
+
+<section aria-labelledby="daily-goals" class="mt-14 border-t border-seam pt-8">
+  <h2 id="daily-goals" class="mb-1 text-xl">{t("review.daily.title")}</h2>
+  <DailyGoalHistory rows={view.dailyHistory} weeks={ReviewView.HISTORY_WEEKS} />
+</section>
 
 <section aria-labelledby="not-done" class="mt-14 border-t border-seam pt-8">
   <h2 id="not-done" class="text-xl">{t("review.notDone")}</h2>

@@ -430,15 +430,77 @@ dialog[open]:where(:not([data-closing]))::backdrop {
 
 /* ---------- Horizontal rows (plan board, calendar week) ---------- */
 /* Padding inside the scroller keeps focus rings and the today ring from being clipped;
-   the negative margin lines the content up with the page again. */
+   the negative margin lines the content up with the page again. The scrollbar only
+   shows on hover or keyboard focus; at rest, faded edges say there is more
+   (Modern Web Guidance: scrollability hints, scrollbar colour). */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 .scroll-row {
+  --fade-size: 2.5rem;
+  --scrollbar-thumb: var(--color-seam);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   margin-inline: calc(-1 * var(--page-gutter));
   padding: 0.5rem var(--page-gutter) 1rem;
-  scroll-padding-inline: var(--page-gutter);
+  scroll-padding-inline: max(var(--page-gutter), var(--fade-size));
   scrollbar-width: thin;
-  scrollbar-color: var(--color-seam) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-row {
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation:
+      reveal-fade-start linear both,
+      hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 var(--fade-size),
+      calc(100% - var(--fade-size)) 100%;
+
+    /* The edges fade, so the scrollbar can wait until you reach for it. */
+    @media (hover: hover) {
+      &:not(:hover, :focus-within) {
+        --scrollbar-thumb: transparent;
+      }
+    }
+  }
+
+  /* A dragged card leaves the row; the mask must not clip it. */
+  :root.is-dragging .scroll-row {
+    mask: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .scroll-row {
+    --scrollbar-thumb: var(--color-bone);
+  }
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
 }
 
 @media (width < 48rem) {
@@ -449,5 +511,108 @@ dialog[open]:where(:not([data-closing]))::backdrop {
   .scroll-row > .board-column {
     inline-size: min(85vw, 20rem);
     scroll-snap-align: start;
+  }
+}
+
+/* ---------- Finished tasks: greyed out, still usable ---------- */
+/* Text stays readable (no opacity on text); the row recedes by background and colour.
+   The row slides to the bottom of its list through the list's FLIP animation. */
+.is-done {
+  background-color: color-mix(in oklab, var(--color-slate) 45%, transparent);
+  color: var(--color-ash);
+
+  & :is([data-handle], input[type="checkbox"]) {
+    opacity: 0.75;
+  }
+
+  &:is(:hover, :focus-within) {
+    background-color: var(--color-slate);
+  }
+}
+
+/* ---------- Daily minimums: green when reached, red when the day ended without it ---------- */
+/* Never colour alone: every marked element also carries an icon and a text label (GoalChip). */
+[data-goal] {
+  --goal: var(--color-dim);
+}
+
+[data-goal="met"] {
+  --goal: var(--color-success);
+}
+
+[data-goal="missed"] {
+  --goal: var(--color-alert);
+}
+
+.goal-chip {
+  border-color: color-mix(in oklab, var(--goal, var(--color-seam)) 45%, transparent);
+  background: color-mix(in oklab, var(--goal, transparent) 12%, transparent);
+  color: var(--color-bone);
+
+  & .goal-icon {
+    color: var(--goal, var(--color-ash));
+    font-weight: 600;
+  }
+
+  &[data-goal="pending"] {
+    border-color: var(--color-seam);
+    background: transparent;
+  }
+}
+
+/* Compact marker inside a task row: just the icon in the verdict colour. */
+.goal-mark .goal-icon {
+  color: var(--goal);
+  font-weight: 600;
+}
+
+/* Task rows and quest cards take on the verdict as a tinted surface and border. */
+.goal-surface:is([data-goal="met"], [data-goal="missed"]) {
+  border-color: color-mix(in oklab, var(--goal) 55%, transparent);
+  background-color: color-mix(in oklab, var(--goal) 10%, var(--color-slate));
+
+  &:is(:hover, :focus-within) {
+    background-color: color-mix(in oklab, var(--goal) 16%, var(--color-slate));
+  }
+}
+
+@media (forced-colors: active) {
+  .goal-surface[data-goal="met"],
+  .goal-surface[data-goal="missed"],
+  .goal-chip[data-goal] {
+    border: 2px solid CanvasText;
+  }
+
+  .goal-surface[data-goal="missed"],
+  .goal-chip[data-goal="missed"] {
+    border-style: dashed;
+  }
+}
+
+/* ---------- Progressive disclosure: secondary controls appear on hover ---------- */
+/* Handles, checkboxes, menus and secondary details stay out of sight until the row,
+   card or column is hovered or holds keyboard focus. Devices without hover always
+   show them (Modern Web Guidance: natural interactions). Opacity only, so nothing shifts. */
+.hover-reveal,
+.col-reveal {
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.hover-scope .hover-reveal,
+.col-scope .col-reveal {
+  opacity: 0;
+}
+
+.hover-scope:is(:hover, :focus-within) .hover-reveal,
+.col-scope:is(:hover, :focus-within) .col-reveal,
+/* A finished task keeps its tick; an open menu keeps its button. */
+.hover-reveal:is(:checked, :focus-visible, :has(+ :popover-open)) {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .hover-scope .hover-reveal,
+  .col-scope .col-reveal {
+    opacity: 1;
   }
 }

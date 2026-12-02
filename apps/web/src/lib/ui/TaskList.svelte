@@ -34,6 +34,7 @@
     <li
       data-item={task.id}
       data-label={task.title}
+      data-done={task.isDone() ? "" : undefined}
       animate:settle
       in:fly={{ y: reduced ? 0 : -6, duration: reduced ? 0 : 220 }}
       out:fly={{ x: reduced ? 0 : 12, duration: reduced ? 0 : 160 }}

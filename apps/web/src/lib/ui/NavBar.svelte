@@ -68,12 +68,12 @@
       <button
         type="button"
         onclick={onsearch}
-        class="flex items-center gap-4 rounded-md border border-seam px-2.5 py-1.5 text-sm text-dim hover:text-ash"
+        class="hover-scope flex items-center gap-4 rounded-md border border-seam px-2.5 py-1.5 text-sm text-dim hover:text-ash"
         aria-label={t("nav.search")}
       >
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" stroke-linecap="round" /></svg>
         <span class="search-label" aria-hidden="true">{t("nav.search")}</span>
-        <kbd class="search-label font-sans text-xs text-dim" aria-hidden="true">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+        <kbd class="search-label hover-reveal font-sans text-xs text-dim" aria-hidden="true">{isMac ? "⌘K" : "Ctrl K"}</kbd>
       </button>
       <LanguageSwitcher />
       <SyncIndicator />

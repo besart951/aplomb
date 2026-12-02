@@ -17,6 +17,7 @@ export * from "./domain/TaskEvent.ts";
 export * from "./domain/TimeEntry.ts";
 export * from "./domain/Recurrence.ts";
 export * from "./domain/WeeklyTarget.ts";
+export * from "./domain/DailyMinimums.ts";
 export * from "./domain/Settings.ts";
 export * from "./domain/Note.ts";
 
@@ -26,6 +27,7 @@ export * from "./store/EntityRepository.ts";
 export * from "./store/SyncProtocol.ts";
 
 export * from "./planning/OrderKeys.ts";
+export * from "./planning/CompletionOrder.ts";
 export * from "./planning/TaskQueue.ts";
 export * from "./planning/Section.ts";
 
@@ -36,6 +38,7 @@ export * from "./timer/IdlePolicy.ts";
 export * from "./stats/TimeLedger.ts";
 export * from "./stats/WeeklyReview.ts";
 export * from "./stats/QuestOverview.ts";
+export * from "./stats/DailyGoals.ts";
 
 export * from "./application/Errors.ts";
 export * from "./application/Context.ts";

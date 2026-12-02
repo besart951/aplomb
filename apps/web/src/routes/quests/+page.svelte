@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { UndoLabel, type QuestCard } from "@aplomb/core";
+  import { DayVerdict, UndoLabel, type QuestCard } from "@aplomb/core";
+  import GoalChip from "#lib/goals/GoalChip.svelte";
+  import { VerdictView } from "#lib/goals/VerdictView.ts";
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import { QuestsView, QuestTab } from "#lib/views/QuestsView.svelte.ts";
   import QuestForm from "#lib/ui/QuestForm.svelte";
@@ -70,15 +72,17 @@
 
 {#snippet card(c: QuestCard, sortable: boolean)}
   {@const color = c.quest.color.value}
+  {@const today = c.quest.isActive() ? rt.dailyGoals.status(c.quest.id, rt.today) : null}
   <li
     data-item={c.quest.id}
     data-label={c.quest.title}
-    class="rounded-md border border-seam bg-slate p-4 transition-[border-color,box-shadow,translate] duration-200 hover:border-dim hover:shadow-[0_6px_20px_light-dark(rgb(23_25_30/0.08),rgb(0_0_0/0.3))] motion-safe:hover:-translate-y-px"
+    data-goal={today ? VerdictView.attribute(today.verdict) : undefined}
+    class="hover-scope goal-surface rounded-md border border-seam bg-slate p-4 transition-[border-color,box-shadow,translate] duration-200 hover:border-dim hover:shadow-[0_6px_20px_light-dark(rgb(23_25_30/0.08),rgb(0_0_0/0.3))] motion-safe:hover:-translate-y-px"
     style:border-top-color={color}
   >
     <div class="flex items-start gap-3">
       {#if sortable}
-        <button type="button" data-handle class="cursor-grab touch-none px-0.5 text-dim select-none hover:text-bone" aria-label={t("quests.reorder", { title: c.quest.title })}>⋮⋮</button>
+        <button type="button" data-handle class="hover-reveal cursor-grab touch-none px-0.5 text-dim select-none hover:text-bone" aria-label={t("quests.reorder", { title: c.quest.title })}>⋮⋮</button>
       {/if}
       <span class="grid size-10 shrink-0 place-items-center rounded-md text-xl" style:background={`color-mix(in oklab, ${color} 20%, transparent)`} style:color={color} aria-hidden="true">{c.quest.icon}</span>
       <div class="min-w-0 flex-1">
@@ -86,22 +90,30 @@
         {#if c.quest.milestone}<p class="text-sm text-ash">{c.quest.milestone}</p>{/if}
         {#if c.quest.why}<p class="mt-1 text-sm text-dim">{c.quest.why}</p>{/if}
       </div>
-      <button type="button" onclick={() => form?.edit(c.quest)} class="rounded-sm px-2 py-1 text-sm text-ash hover:bg-raised hover:text-bone">{t("quests.edit")}</button>
+      <button type="button" onclick={() => form?.edit(c.quest)} class="hover-reveal rounded-sm px-2 py-1 text-sm text-ash hover:bg-raised hover:text-bone">{t("quests.edit")}</button>
     </div>
-    <div class="mt-4 grid grid-cols-[auto_auto_minmax(0,1fr)] items-end gap-6">
+    <div class="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
       <div>
         <p class="text-xs text-ash">{t("quests.thisWeek")}</p>
         <p class="numerals text-xl">{c.thisWeek.toHoursMinutes()} <span class="text-sm text-dim">/ {c.target.toHoursMinutes()}</span></p>
       </div>
+      {#if today && today.verdict !== DayVerdict.None}
+        <div>
+          <p class="text-xs text-ash">{t("quests.today")}</p>
+          <p class="mt-1"><GoalChip status={today} name={c.quest.title} /></p>
+        </div>
+      {/if}
       <div>
         <p class="text-xs text-ash">{t("quests.total")}</p>
         <p class="numerals text-xl">{c.total.toHoursMinutes()}</p>
       </div>
-      <Sparkline values={c.trend} {color} label={`${c.quest.title}: ${c.trend.map((h) => h.toFixed(1)).join(", ")} h`} />
+      <div class="min-w-24 flex-1">
+        <Sparkline values={c.trend} {color} label={`${c.quest.title}: ${c.trend.map((h) => h.toFixed(1)).join(", ")} h`} />
+      </div>
     </div>
     <div class="mt-3 flex justify-end">
       {#if c.quest.isActive()}
-        <button type="button" onclick={() => rt.perform(UndoLabel.QuestCompleted, c.quest.title, () => rt.ws.quests.complete(c.quest.id))} class="text-sm text-ash hover:text-bone">{t("quests.complete")}</button>
+        <button type="button" onclick={() => rt.perform(UndoLabel.QuestCompleted, c.quest.title, () => rt.ws.quests.complete(c.quest.id))} class="hover-reveal text-sm text-ash hover:text-bone">{t("quests.complete")}</button>
       {:else}
         <button
           type="button"

@@ -22,9 +22,6 @@ export const deCh: Catalog = {
 
   "section.questWork": "Quest-Arbeit",
   "section.bonus": "Bonus",
-  "section.done": "Erledigt",
-  "section.showDone": "Erledigte zeigen ({count})",
-  "section.hideDone": "Erledigte ausblenden",
   "section.collapseBonus": "Bonus-Aufgaben ausblenden",
   "section.expandBonus": "Bonus-Aufgaben zeigen ({count})",
 
@@ -75,6 +72,8 @@ export const deCh: Catalog = {
   "focus.start": "Starten",
   "focus.pause": "Pausieren",
   "focus.resume": "Fortsetzen",
+  "focus.reopen": "Wieder öffnen",
+  "focus.finished": "Erledigt – du kannst trotzdem weiterarbeiten",
   "focus.complete": "Abschliessen",
   "focus.later": "Später",
   "focus.mustDone": "Alle Quest-Arbeit ist erledigt. Jetzt kommt der Bonus.",
@@ -132,6 +131,24 @@ export const deCh: Catalog = {
   "quests.kpi.hours": "Quest-Stunden insgesamt",
   "quests.kpi.inProgress": "In Arbeit",
   "quests.kpi.completed": "Abgeschlossene Quests",
+  "quests.form.daily": "Mindestzeit pro Tag",
+  "quests.form.dailyHint":
+    "Stunden, die du am jeweiligen Wochentag erreichen willst. Leere Tage haben kein Minimum; das Wochenziel ist die Summe.",
+  "quests.form.dailyTotal": "{total} pro Woche (aus den Tageszielen)",
+  "quests.today": "Heute",
+  "goal.met": "Tagesziel erreicht",
+  "goal.missed": "Tagesziel verpasst",
+  "goal.pending": "Tagesziel noch offen",
+  "goal.none": "Kein Tagesziel",
+  "goal.progress": "{tracked} von {minimum}",
+  "goal.cell": "{date}: {tracked} von {minimum}, {verdict}",
+  "review.daily.title": "Tagesziele",
+  "review.daily.hint":
+    "Letzte {weeks} Wochen. Grün: Minimum erreicht. Rot: Tag ohne Minimum vorbei.",
+  "review.daily.summary": "{met} erreicht, {missed} verpasst",
+  "review.daily.empty":
+    "Lege bei einer Quest eine Mindestzeit pro Tag fest. Hier siehst du dann, an welchen Tagen du sie geschafft hast und an welchen nicht.",
+  "review.daily.week": "Woche ab {date}",
   "quests.thisWeek": "Diese Woche",
   "quests.total": "Gesamt",
   "quests.target": "Ziel {hours} pro Woche",

@@ -76,6 +76,12 @@
           {view.timer.elapsed.toStopwatch()}
         </p>
         <p class="mt-2 text-sm text-ash" role="status">{t(FocusView.statusKey(view.timer.state))}</p>
+        {#if view.task.isDone()}
+          <p class="mt-1 flex items-center gap-1.5 text-sm text-success">
+            <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.5 2.5L10 3.5" /></svg>
+            {t("focus.finished")}
+          </p>
+        {/if}
         <svg viewBox="16 22 32 38" width="22" height="26" aria-hidden="true" class={["mt-3", running && "plumb-swing"]}>
           <line x1="32" y1="22" x2="32" y2="27" stroke="var(--color-plumb)" stroke-width="2" />
           <path
@@ -95,12 +101,18 @@
         >
           {t(FocusView.actionKey(view.timer.action))}
         </button>
-        <button type="button" onclick={() => go(view.complete())} class="min-w-36 rounded-md border border-seam px-6 py-3 hover:bg-raised">
-          {t("focus.complete")}
-        </button>
-        <button type="button" onclick={() => go(view.later())} class="rounded-md px-4 py-3 text-ash hover:text-bone">
-          {t("focus.later")}
-        </button>
+        {#if view.task.isDone()}
+          <button type="button" onclick={() => view.reopen()} class="min-w-36 rounded-md border border-seam px-6 py-3 hover:bg-raised">
+            {t("focus.reopen")}
+          </button>
+        {:else}
+          <button type="button" onclick={() => go(view.complete())} class="min-w-36 rounded-md border border-seam px-6 py-3 hover:bg-raised">
+            {t("focus.complete")}
+          </button>
+          <button type="button" onclick={() => go(view.later())} class="rounded-md px-4 py-3 text-ash hover:text-bone">
+            {t("focus.later")}
+          </button>
+        {/if}
       </div>
 
       <section class="mt-12 w-full" aria-label={t("focus.notes")}>

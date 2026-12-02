@@ -5,14 +5,14 @@ import type { AppRuntime } from "#lib/runtime/AppRuntime.svelte.ts";
 import { LocalFlag } from "#lib/runtime/LocalFlag.svelte.ts";
 
 interface SectionTasks {
-  readonly open: readonly Task[];
-  readonly done: readonly Task[];
+  /** Open tasks first, finished ones greyed out at the bottom. */
+  readonly all: readonly Task[];
+  readonly openCount: number;
 }
 
 /** View model of the daily workspace (FR-12 … FR-19). */
 export class HomeView {
   readonly bonusCollapsed = new LocalFlag("home.bonusCollapsed", false);
-  readonly doneCollapsed = new LocalFlag("home.doneCollapsed", true);
   readonly board: SortableBoard;
   readonly #rt: AppRuntime;
 
@@ -49,7 +49,7 @@ export class HomeView {
 
   #split(section: Section): SectionTasks {
     const list = this.tasks.filter((t) => Sections.of(t) === section);
-    return { open: list.filter((t) => !t.isDone()), done: list.filter((t) => t.isDone()) };
+    return { all: list, openCount: list.filter((t) => !t.isDone()).length };
   }
 
   #drop(target: DropTarget): void {

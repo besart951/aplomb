@@ -84,6 +84,11 @@ export class FocusView {
     )?.id;
   }
 
+  /** A finished task can still be worked on; reopening puts it back into the open list. */
+  reopen(): void {
+    if (this.task) this.#rt.ws.tasks.reopen(this.task.id);
+  }
+
   later(): string | undefined {
     if (!this.task) return undefined;
     return this.#rt.ws.tracking.deferAndNext(this.task.id, this.#rt.today)?.id;
