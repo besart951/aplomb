@@ -32,16 +32,16 @@
 </div>
 
 <div class="scroll-row mt-4 flex gap-3" use:view.board.attach>
-  <section aria-labelledby="pool-title" class="board-column w-72 shrink-0 rounded-md border border-dashed border-seam p-3">
+  <section aria-labelledby="pool-title" class="col-scope board-column w-72 shrink-0 rounded-md border border-dashed border-seam p-3">
     <div class="flex items-center justify-between gap-2">
       <h2 id="pool-title" class="text-lg">{t("plan.pool")} <span class="numerals text-sm text-dim">{view.poolOpenCount}</span></h2>
-      <select bind:value={view.poolSort} aria-label={t("plan.sortBy")} class="rounded-sm border border-seam bg-slate px-1 py-0.5 text-xs text-ash">
+      <select bind:value={view.poolSort} aria-label={t("plan.sortBy")} class="col-reveal rounded-sm border border-seam bg-slate px-1 py-0.5 text-xs text-ash">
         <option value={PoolSort.Manual}>{t("plan.sort.manual")}</option>
         <option value={PoolSort.Age}>{t("plan.sort.age")}</option>
         <option value={PoolSort.Postponed}>{t("plan.sort.postponed")}</option>
       </select>
     </div>
-    <p class="mt-1 mb-3 text-xs text-dim">{t("plan.poolHint")}</p>
+    <p class="col-reveal mt-1 mb-3 text-xs text-dim">{t("plan.poolHint")}</p>
     <div class="mb-3"><AddTask placeholder={t("task.addTask")} destination={{ kind: "pool" }} positions={false} /></div>
     <TaskList zone={PlanView.POOL_ZONE} order={0} tasks={view.pool} label={t("plan.pool")} showAge compact />
   </section>
@@ -51,7 +51,7 @@
     {@const goals = rt.dailyGoals.on(day.date)}
     <section
       aria-labelledby={`day-${day.date.toString()}`}
-      class={["board-column w-64 shrink-0 rounded-md p-3", today ? "bg-slate ring-1 ring-plumb/50" : "bg-slate/60", view.isPast(day.date) && "opacity-50"]}
+      class={["col-scope board-column w-64 shrink-0 rounded-md p-3", today ? "bg-slate ring-1 ring-plumb/50" : "bg-slate/60", view.isPast(day.date) && "opacity-50"]}
     >
       <h2 id={`day-${day.date.toString()}`} class="flex items-baseline gap-2 text-lg">
         <span class={today ? "text-plumb" : ""}>{rt.i18n.weekdayShort(day.date)}</span>
@@ -65,7 +65,7 @@
           {/each}
         </ul>
       {/if}
-      <div class="my-3"><AddTask placeholder={t("task.addTask")} destination={{ kind: "day", day: day.date }} positions={false} /></div>
+      <div class={["my-3", !today && "col-reveal"]}><AddTask placeholder={t("task.addTask")} destination={{ kind: "day", day: day.date }} positions={false} /></div>
       <TaskList zone={day.date.toString()} order={i + 1} tasks={day.tasks} label={rt.i18n.longDate(day.date)} compact />
     </section>
   {/each}

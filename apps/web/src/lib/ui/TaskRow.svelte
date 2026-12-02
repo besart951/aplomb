@@ -70,12 +70,16 @@
   }
 
   const ageLabel = $derived(rt.i18n.poolAge(days));
+  /** The second line only when it has something to say (quest, pool age, postponements). */
+  const hasMeta = $derived(
+    !(compact && task.isDone()) && ((!compact && !!quest) || (showAge && !task.isDone()) || task.postponeCount > 0),
+  );
   const ageTone = $derived(days >= 30 ? "text-alert" : days >= 14 ? "text-plumb" : days >= 7 ? "text-bone" : "text-dim");
 </script>
 
 <div
   class={[
-    "group grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-transparent bg-slate px-2 transition-[background-color,border-color,opacity] duration-150 hover:border-seam",
+    "hover-scope group grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-transparent bg-slate px-2 transition-[background-color,border-color,opacity] duration-150 hover:border-seam",
     compact ? "py-1.5" : "py-2",
     running && "running-laser",
     task.isDone() && "is-done",
@@ -87,7 +91,7 @@
   <button
     type="button"
     data-handle
-    class="cursor-grab touch-none rounded-sm px-0.5 text-dim opacity-40 select-none group-hover:opacity-100 focus-visible:opacity-100 hover:text-bone"
+    class="hover-reveal cursor-grab touch-none rounded-sm px-0.5 text-dim select-none hover:text-bone"
     aria-label={t("task.drag", { title: task.title })}
     title={t("task.drag", { title: task.title })}
   >
@@ -102,7 +106,7 @@
     checked={task.isDone()}
     onchange={toggle}
     aria-label={task.isDone() ? t("task.reopen", { title: task.title }) : t("task.complete", { title: task.title })}
-    class="size-4 rounded-sm"
+    class="hover-reveal size-4 rounded-sm"
   />
 
   <div class="flex min-w-0 items-center gap-2">
@@ -135,14 +139,15 @@
         {task.title}
       </a>
     {/if}
-    {#if (!compact || showAge) && !(compact && task.isDone())}
+    {#if hasMeta}
       <div class="mt-1 flex flex-wrap items-center gap-1.5">
-        <QuestBadge {quest} />
+        {#if quest}<QuestBadge {quest} />{/if}
         {#if showAge && !task.isDone()}
-          <span class={["text-xs", ageTone]}>{ageLabel}</span>
+          <!-- Ageing is the point of the pool: from a week on it stays visible, before that on hover. -->
+          <span class={["text-xs", ageTone, days < 7 && "hover-reveal"]}>{ageLabel}</span>
         {/if}
         {#if task.postponeCount > 0}
-          <span class="text-xs text-dim">{t("task.postponed", { count: task.postponeCount })}</span>
+          <span class="hover-reveal text-xs text-dim">{t("task.postponed", { count: task.postponeCount })}</span>
         {/if}
       </div>
     {/if}
@@ -159,7 +164,7 @@
       <button
         type="button"
         onclick={() => rt.ws.tracking.focus(task).press()}
-        class={["grid size-7 place-items-center rounded-sm hover:bg-raised", running ? "text-plumb" : "text-ash hover:text-plumb"]}
+        class={["grid size-7 place-items-center rounded-sm hover:bg-raised", running ? "text-plumb" : "hover-reveal text-ash hover:text-plumb"]}
         aria-label={running ? t("task.pause", { title: task.title }) : t("task.start", { title: task.title })}
         title={running ? t("task.pause", { title: task.title }) : t("task.start", { title: task.title })}
       >
@@ -173,7 +178,7 @@
       type="button"
       popovertarget={menuId}
       style:anchor-name={anchor}
-      class="grid size-7 place-items-center rounded-sm text-dim hover:bg-raised hover:text-bone"
+      class="hover-reveal grid size-7 place-items-center rounded-sm text-dim hover:bg-raised hover:text-bone"
       aria-label={t("task.actions")}
       title={t("task.actions")}
     >

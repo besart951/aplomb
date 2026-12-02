@@ -27,7 +27,7 @@
   }
 </script>
 
-<div class="group flex items-center gap-1 rounded-md border border-seam bg-slate focus-within:border-dim">
+<div class="hover-scope group flex items-center gap-1 rounded-md border border-seam bg-slate focus-within:border-dim">
   <input
     bind:this={input}
     bind:value={title}
@@ -41,7 +41,7 @@
     <button
       type="button"
       onclick={() => add(InsertPosition.Top)}
-      class="rounded-sm px-2 py-1 text-xs text-ash hover:bg-raised hover:text-bone"
+      class="hover-reveal rounded-sm px-2 py-1 text-xs text-ash hover:bg-raised hover:text-bone"
       aria-label={rt.i18n.t("task.addTop")}
     >
       + {rt.i18n.t("task.addTop")}
@@ -50,7 +50,7 @@
   <button
     type="button"
     onclick={() => add(InsertPosition.Bottom)}
-    class="mr-1 rounded-sm px-2 py-1 text-xs text-ash hover:bg-raised hover:text-bone"
+    class="hover-reveal mr-1 rounded-sm px-2 py-1 text-xs text-ash hover:bg-raised hover:text-bone"
     aria-label={rt.i18n.t("task.addBottom")}
   >
     + {positions ? rt.i18n.t("task.addBottom") : ""}

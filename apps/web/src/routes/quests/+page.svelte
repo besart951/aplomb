@@ -77,12 +77,12 @@
     data-item={c.quest.id}
     data-label={c.quest.title}
     data-goal={today ? VerdictView.attribute(today.verdict) : undefined}
-    class="goal-surface rounded-md border border-seam bg-slate p-4 transition-[border-color,box-shadow,translate] duration-200 hover:border-dim hover:shadow-[0_6px_20px_light-dark(rgb(23_25_30/0.08),rgb(0_0_0/0.3))] motion-safe:hover:-translate-y-px"
+    class="hover-scope goal-surface rounded-md border border-seam bg-slate p-4 transition-[border-color,box-shadow,translate] duration-200 hover:border-dim hover:shadow-[0_6px_20px_light-dark(rgb(23_25_30/0.08),rgb(0_0_0/0.3))] motion-safe:hover:-translate-y-px"
     style:border-top-color={color}
   >
     <div class="flex items-start gap-3">
       {#if sortable}
-        <button type="button" data-handle class="cursor-grab touch-none px-0.5 text-dim select-none hover:text-bone" aria-label={t("quests.reorder", { title: c.quest.title })}>⋮⋮</button>
+        <button type="button" data-handle class="hover-reveal cursor-grab touch-none px-0.5 text-dim select-none hover:text-bone" aria-label={t("quests.reorder", { title: c.quest.title })}>⋮⋮</button>
       {/if}
       <span class="grid size-10 shrink-0 place-items-center rounded-md text-xl" style:background={`color-mix(in oklab, ${color} 20%, transparent)`} style:color={color} aria-hidden="true">{c.quest.icon}</span>
       <div class="min-w-0 flex-1">
@@ -90,7 +90,7 @@
         {#if c.quest.milestone}<p class="text-sm text-ash">{c.quest.milestone}</p>{/if}
         {#if c.quest.why}<p class="mt-1 text-sm text-dim">{c.quest.why}</p>{/if}
       </div>
-      <button type="button" onclick={() => form?.edit(c.quest)} class="rounded-sm px-2 py-1 text-sm text-ash hover:bg-raised hover:text-bone">{t("quests.edit")}</button>
+      <button type="button" onclick={() => form?.edit(c.quest)} class="hover-reveal rounded-sm px-2 py-1 text-sm text-ash hover:bg-raised hover:text-bone">{t("quests.edit")}</button>
     </div>
     <div class="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
       <div>
@@ -113,7 +113,7 @@
     </div>
     <div class="mt-3 flex justify-end">
       {#if c.quest.isActive()}
-        <button type="button" onclick={() => rt.perform(UndoLabel.QuestCompleted, c.quest.title, () => rt.ws.quests.complete(c.quest.id))} class="text-sm text-ash hover:text-bone">{t("quests.complete")}</button>
+        <button type="button" onclick={() => rt.perform(UndoLabel.QuestCompleted, c.quest.title, () => rt.ws.quests.complete(c.quest.id))} class="hover-reveal text-sm text-ash hover:text-bone">{t("quests.complete")}</button>
       {:else}
         <button
           type="button"
