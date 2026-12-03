@@ -5,9 +5,10 @@
   import Logo from "./Logo.svelte";
   import SyncIndicator from "./SyncIndicator.svelte";
   import LanguageSwitcher from "./LanguageSwitcher.svelte";
+  import HelpMenu from "./HelpMenu.svelte";
   import { ResponsiveNav } from "./ResponsiveNav.ts";
 
-  const { onsearch }: { onsearch: () => void } = $props();
+  const { onsearch, onshortcuts }: { onsearch: () => void; onshortcuts: () => void } = $props();
   const rt = RuntimeContext.get();
   const t = (key: MessageKey) => rt.i18n.t(key);
 
@@ -47,7 +48,7 @@
         id="site-menu"
         data-nav-list
         popover="auto"
-        class="site-menu m-0 flex-col gap-1 rounded-md border border-seam bg-raised p-1"
+        class="site-menu menu-surface flex-col gap-1"
       >
         {#each links as link (link.href)}
           <li>
@@ -55,7 +56,7 @@
               href={link.href}
               aria-current={current(link.href) ? "page" : undefined}
               onclick={() => ResponsiveNav.closeMenu(list)}
-              class="block rounded-sm px-3 py-1.5 text-sm whitespace-nowrap text-ash hover:text-bone aria-[current=page]:bg-seam aria-[current=page]:text-bone aria-[current=page]:underline aria-[current=page]:decoration-plumb aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[6px]"
+              class="nav-link block rounded-sm px-3 py-1.5 text-sm whitespace-nowrap text-ash hover:text-bone aria-[current=page]:text-bone"
             >
               {t(link.key)}
             </a>
@@ -76,6 +77,7 @@
         <kbd class="search-label hover-reveal font-sans text-xs text-dim" aria-hidden="true">{isMac ? "⌘K" : "Ctrl K"}</kbd>
       </button>
       <LanguageSwitcher />
+      <HelpMenu {onshortcuts} />
       <SyncIndicator />
       <a href="/settings" class="grid size-8 place-items-center rounded-full bg-raised text-sm font-medium" title={t("nav.settings")}>
         {#if initials}
@@ -142,8 +144,41 @@
     translate: 0 0;
   }
 
-  :global(.site-header.is-wide) .site-menu a[aria-current="page"] {
-    text-decoration-color: var(--color-plumb);
+  /* Collapsed menu: the current page is a filled row. */
+  .site-menu:not(:global(.is-wide *)) .nav-link[aria-current="page"] {
+    background: var(--color-seam);
+  }
+
+  /* Wide: one underline that slides to the current page (Modern Web Guidance: anchor-positioned tab underline). */
+  .nav-link[aria-current="page"] {
+    anchor-name: --nav-current;
+  }
+
+  :global(.site-header.is-wide) .site-menu::before {
+    content: "";
+    position: absolute;
+    position-anchor: --nav-current;
+    inset-block-start: calc(anchor(self-end) + 1px);
+    inset-inline-start: calc(anchor(self-start) + 0.75rem);
+    inset-inline-end: calc(anchor(self-end) + 0.75rem);
+    border-block-end: 2px solid var(--color-plumb);
+    border-radius: 1px;
+    pointer-events: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: inset var(--duration-base) var(--ease-out);
+    }
+  }
+
+  @supports not (position-anchor: --nav-current) {
+    :global(.site-header.is-wide) .site-menu::before {
+      content: none;
+    }
+
+    :global(.site-header.is-wide) .nav-link[aria-current="page"] {
+      text-decoration: underline 2px var(--color-plumb);
+      text-underline-offset: 8px;
+    }
   }
 
   :global(.site-header.is-measuring) :global(*) {

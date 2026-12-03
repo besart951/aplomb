@@ -31,7 +31,7 @@
 <div
   bind:this={popover}
   popover="manual"
-  class="slash-menu m-0 rounded-md border border-seam bg-raised p-1 text-sm text-bone shadow-xl"
+  class="slash-menu menu-surface text-sm"
   style:--caret-x="{menu.caret.x}px"
   style:--caret-y="{menu.caret.y + menu.caret.height}px"
 >

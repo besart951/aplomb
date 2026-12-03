@@ -10,7 +10,7 @@ export class DropPlaceholder {
 
   constructor(height: number) {
     this.element = document.createElement("li");
-    this.element.dataset["placeholder"] = "";
+    this.element.dataset["dropSlot"] = "";
     this.element.setAttribute("aria-hidden", "true");
     this.element.style.blockSize = `${height}px`;
   }

@@ -8,17 +8,10 @@
   const color = $derived(quest?.color.value ?? QuestColors.NEUTRAL);
 </script>
 
-<span
-  class={[
-    "inline-flex max-w-full items-center gap-1.5 rounded-sm border",
-    size === "lg" ? "px-3 py-1 text-base" : "px-1.5 py-0.5 text-xs",
-  ]}
-  style:border-color={`color-mix(in oklab, ${color} 45%, transparent)`}
-  style:background={`color-mix(in oklab, ${color} 14%, transparent)`}
-  style:color={quest ? `color-mix(in oklab, ${color} 70%, var(--color-bone))` : "var(--color-ash)"}
->
+<!-- Quiet label: the quest colour lives in the icon only, the name stays in the text colour. -->
+<span class={["inline-flex max-w-full min-w-0 items-center gap-1.5", size === "lg" ? "text-sm text-ash" : "text-xs text-dim"]}>
   {#if quest}
-    <span aria-hidden="true">{quest.icon}</span>
+    <span aria-hidden="true" class="shrink-0 leading-none" style:color={color}>{quest.icon}</span>
     <span class="truncate">{quest.title}</span>
   {:else}
     <span class="truncate">{rt.i18n.t("task.noQuest")}</span>

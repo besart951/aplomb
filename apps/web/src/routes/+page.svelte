@@ -37,7 +37,10 @@
     </div>
 
     <section class="mt-8" aria-labelledby="quest-work-title">
-      <h2 id="quest-work-title" class="mb-3 text-lg">{t("section.questWork")}</h2>
+      <h2 id="quest-work-title" class="mb-3 flex items-baseline gap-2 text-base">
+        {t("section.questWork")}
+        {#if view.questWork.openCount > 0}<span class="numerals text-sm font-normal text-dim">{view.questWork.openCount}</span>{/if}
+      </h2>
       <div class="mb-3">
         <AddTask
           placeholder={t("task.addQuestWork")}
@@ -47,7 +50,7 @@
       </div>
       <TaskList zone="questWork" tasks={view.questWork.all} label={t("section.questWork")} />
       {#if view.questWork.openCount === 0 && view.bonus.openCount === 0}
-        <div class="mt-2 flex items-center gap-4 rounded-md border border-dashed border-seam px-5 py-6">
+        <div class="panel mt-2 flex items-center gap-4 px-5 py-5">
           <svg viewBox="16 4 32 56" width="18" height="30" aria-hidden="true" class="shrink-0">
             <line x1="32" y1="9" x2="32" y2="27" stroke="var(--color-plumb)" stroke-width="3" stroke-linecap="round" />
             <path d="M32 26 L42 37 Q42 44 37 48 L32 56 L27 48 Q22 44 22 37 Z" fill="var(--color-plumb)" />
@@ -56,14 +59,17 @@
             <p class="font-display text-base">{t("home.emptyTitle")}</p>
             <p class="text-sm text-ash">{t("home.empty")}</p>
           </div>
-          <a href="/plan" class="ml-auto shrink-0 rounded-md border border-seam px-3 py-1.5 text-sm hover:border-plumb hover:text-plumb">{t("nav.plan")}</a>
+          <a href="/plan" class="ml-auto shrink-0 rounded-md border border-seam px-3 py-1.5 text-sm hover:border-dim">{t("nav.plan")}</a>
         </div>
       {/if}
     </section>
 
-    <section class="mt-10" aria-labelledby="bonus-title">
+    <section class="mt-12" aria-labelledby="bonus-title">
       <div class="mb-3 flex items-center justify-between">
-        <h2 id="bonus-title" class="text-lg text-ash">{t("section.bonus")}</h2>
+        <h2 id="bonus-title" class="flex items-baseline gap-2 text-base text-ash">
+          {t("section.bonus")}
+          {#if view.bonus.openCount > 0}<span class="numerals text-sm font-normal text-dim">{view.bonus.openCount}</span>{/if}
+        </h2>
         <button
           type="button"
           aria-expanded={!view.bonusCollapsed.value}
@@ -74,12 +80,12 @@
           {view.bonusCollapsed.value
             ? t("section.expandBonus", { count: view.bonus.openCount })
             : t("section.collapseBonus")}
-          <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" class={view.bonusCollapsed.value ? "" : "rotate-180"}>
+          <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" class={["chevron", !view.bonusCollapsed.value && "is-open"]}>
             <path d="M1 1l4 4 4-4" stroke="currentColor" fill="none" stroke-width="1.5" />
           </svg>
         </button>
       </div>
-      <div id="bonus-list" hidden={view.bonusCollapsed.value}>
+      <div id="bonus-list" class="collapsible" hidden={view.bonusCollapsed.value}>
         <div class="mb-3">
           <AddTask placeholder={t("task.addBonus")} destination={{ kind: "day", day: rt.today }} />
         </div>
@@ -90,7 +96,7 @@
   </section>
 
   <aside aria-labelledby="log-title" class="lg:sticky lg:top-20 lg:self-start">
-    <h2 id="log-title" class="mb-4 text-lg">{t("home.log")}</h2>
+    <h2 id="log-title" class="mb-4 text-base">{t("home.log")}</h2>
     {#if view.log.length === 0}
       <p class="mb-4 text-sm text-dim">{t("home.logEmpty")}</p>
     {/if}

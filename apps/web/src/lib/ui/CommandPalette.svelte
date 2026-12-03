@@ -48,7 +48,7 @@
   use:TopLayer.attach
   closedby="any"
   aria-labelledby="palette-title"
-  class="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] flex-col rounded-md border border-seam bg-raised p-0 text-bone shadow-2xl"
+  class="m-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] flex-col overlay-surface rounded-lg p-0 text-bone"
 >
   <h1 id="palette-title" class="sr-only">{t("palette.title")}</h1>
   <!-- svelte-ignore a11y_autofocus -->

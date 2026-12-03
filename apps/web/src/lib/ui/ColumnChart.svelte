@@ -52,7 +52,7 @@
         onpointerleave={() => (hover = null)}
       >
         <rect x={i * band} y={top} width={band} height={plot} fill="transparent" />
-        <path d={path(x, c.value)} fill={c.highlight ? "var(--color-plumb)" : "color-mix(in oklab, var(--color-bone) 55%, var(--color-slate))"} />
+        <path class="grow-y" style:--i={i} d={path(x, c.value)} fill={c.highlight ? "var(--color-plumb)" : "color-mix(in oklab, var(--color-bone) 55%, var(--color-slate))"} />
         <text x={x + bar / 2} y={y(c.value) - 6} text-anchor="middle" class="numerals fill-bone text-[11px]">{c.display}</text>
         <text x={x + bar / 2} y={height - 6} text-anchor="middle" class={["text-[11px]", c.highlight ? "fill-bone" : "fill-ash"]}>{c.label}</text>
       </g>
