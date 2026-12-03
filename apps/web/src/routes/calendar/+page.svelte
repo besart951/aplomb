@@ -4,6 +4,7 @@
   import DayTimeline from "#lib/ui/DayTimeline.svelte";
   import ProgressBar from "#lib/ui/ProgressBar.svelte";
   import EntryDialog from "#lib/ui/EntryDialog.svelte";
+  import WeekPager from "#lib/ui/WeekPager.svelte";
 
   const rt = RuntimeContext.get();
   const t = rt.i18n.t.bind(rt.i18n);
@@ -17,11 +18,7 @@
 <div class="flex flex-wrap items-center justify-between gap-4">
   <div class="flex items-center gap-3">
     <h1 class="text-2xl">{rt.i18n.shortDate(view.week.week.start)} – {rt.i18n.shortDate(view.week.week.end)}</h1>
-    <div class="flex items-center rounded-md border border-seam">
-      <button type="button" onclick={() => view.shift(-1)} class="px-3 py-1.5 text-ash hover:text-bone" aria-label={t("plan.previous")}>‹</button>
-      <button type="button" onclick={() => view.thisWeek()} class="border-x border-seam px-3 py-1.5 text-sm hover:text-plumb">{t("calendar.thisWeek")}</button>
-      <button type="button" onclick={() => view.shift(1)} class="px-3 py-1.5 text-ash hover:text-bone" aria-label={t("plan.next")}>›</button>
-    </div>
+    <WeekPager shift={(by) => view.shift(by)} reset={() => view.thisWeek()} resetLabel={t("calendar.thisWeek")} />
   </div>
   <div class="flex items-center gap-4">
     <div class="w-56">
@@ -33,12 +30,12 @@
       </div>
     </div>
     <button type="button" onclick={() => dialog?.create(rt.today)} class="rounded-md border border-seam px-3 py-1.5 text-sm hover:bg-raised">
-      + {t("calendar.addEntry")}
+      {t("calendar.addEntry")}
     </button>
   </div>
 </div>
 
-<div class="scroll-row mt-4">
+<div class="scroll-row week-motion mt-4">
   <div class="grid min-w-[900px] grid-cols-7 gap-px rounded-md bg-seam">
     {#each view.week.days as day, i (day.date.toString())}
       {@const today = day.date.equals(rt.today)}

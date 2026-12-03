@@ -1,18 +1,42 @@
 <script lang="ts">
   const { value, max, label }: { value: number; max: number; label: string } = $props();
-  const ratio = $derived(max <= 0 ? 0 : Math.min(1, value / max));
+  const safeMax = $derived(Math.max(1, Math.round(max)));
 </script>
 
-<div
-  role="progressbar"
-  aria-label={label}
-  aria-valuemin={0}
-  aria-valuemax={Math.round(max)}
-  aria-valuenow={Math.round(Math.min(value, max))}
-  class="h-1.5 w-full overflow-hidden rounded-full bg-seam"
->
-  <div
-    class="h-full rounded-full bg-plumb transition-[width] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none"
-    style:width={`${ratio * 100}%`}
-  ></div>
-</div>
+<!-- Native <progress> (Modern Web Guidance: progress); the fill animates when the value changes. -->
+<progress class="bar" aria-label={label} max={safeMax} value={Math.min(Math.round(value), safeMax)}></progress>
+
+<style>
+  .bar {
+    --radius: 1e5px;
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 0.375rem;
+    border: 0 solid;
+    border-radius: var(--radius);
+    overflow: clip;
+    background: var(--color-seam);
+  }
+
+  .bar::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  .bar::-webkit-progress-value {
+    background: var(--color-plumb);
+    border-radius: var(--radius);
+    transition: inline-size 0.5s var(--ease-out);
+  }
+
+  .bar::-moz-progress-bar {
+    background: var(--color-plumb);
+    border-radius: var(--radius);
+  }
+
+  @media (forced-colors: active) {
+    .bar {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

@@ -59,7 +59,7 @@
       data-toast
       in:fly={{ y: reduced ? 0 : 16, duration: reduced ? 120 : 220 }}
       out:fly={{ y: reduced ? 0 : 8, duration: reduced ? 80 : 140 }}
-      class="flex max-w-[min(32rem,calc(100vw-2rem))] items-center gap-3 rounded-md border border-seam bg-slate py-2 pr-2 pl-4 text-sm text-bone shadow-[0_8px_28px_light-dark(rgb(23_25_30/0.14),rgb(0_0_0/0.45))]"
+      class="flex max-w-[min(32rem,calc(100vw-2rem))] items-center gap-3 overlay-surface rounded-md py-2 pr-2 pl-4 text-sm text-bone"
     >
       <p class="min-w-0 flex-1">{toast.message}</p>
       {#if toast.undoId !== null}

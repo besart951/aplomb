@@ -6,7 +6,6 @@
   import { RuntimeContext } from "#lib/runtime/context.ts";
   import NavBar from "./NavBar.svelte";
   import CommandPalette from "./CommandPalette.svelte";
-  import HelpMenu from "./HelpMenu.svelte";
   import IdlePrompt from "./IdlePrompt.svelte";
   import Announcer from "./Announcer.svelte";
   import UpdateBanner from "./UpdateBanner.svelte";
@@ -58,7 +57,7 @@
 <svelte:window onkeydown={keys} />
 
 {#if !focusMode}
-  <NavBar onsearch={() => palette?.open()} />
+  <NavBar onsearch={() => palette?.open()} onshortcuts={() => shortcuts?.open()} />
 {/if}
 
 <main id="main" class={focusMode ? "" : "mx-auto w-full max-w-[1400px] px-(--page-gutter) pb-24 pt-6"}>
@@ -66,9 +65,6 @@
 </main>
 
 <CommandPalette bind:this={palette} />
-{#if !focusMode}
-  <HelpMenu onshortcuts={() => shortcuts?.open()} />
-{/if}
 <IdlePrompt />
 <Announcer />
 <UpdateBanner />

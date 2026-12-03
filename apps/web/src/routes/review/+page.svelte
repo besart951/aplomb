@@ -5,6 +5,7 @@
   import BarList from "#lib/ui/BarList.svelte";
   import DailyGoalHistory from "#lib/goals/DailyGoalHistory.svelte";
   import { QuestColors } from "#lib/ui/QuestColors.ts";
+  import WeekPager from "#lib/ui/WeekPager.svelte";
 
   const rt = RuntimeContext.get();
   const t = rt.i18n.t.bind(rt.i18n);
@@ -20,16 +21,13 @@
   <h1 class="text-2xl">{t("review.title")}</h1>
   <div class="flex items-center gap-3">
     <span class="text-ash">{rt.i18n.shortDate(r.week.start)} – {rt.i18n.shortDate(r.week.end)}</span>
-    <div class="flex items-center rounded-md border border-seam">
-      <button type="button" onclick={() => view.shift(-1)} class="px-3 py-1.5 text-ash hover:text-bone" aria-label={t("plan.previous")}>‹</button>
-      <button type="button" onclick={() => view.thisWeek()} class="border-x border-seam px-3 py-1.5 text-sm hover:text-plumb">{t("calendar.thisWeek")}</button>
-      <button type="button" onclick={() => view.shift(1)} class="px-3 py-1.5 text-ash hover:text-bone" aria-label={t("plan.next")}>›</button>
-    </div>
+    <WeekPager shift={(by) => view.shift(by)} reset={() => view.thisWeek()} resetLabel={t("calendar.thisWeek")} />
   </div>
 </div>
 
+<div class="week-motion">
 <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-  <section aria-labelledby="hero" class="border-l-2 border-plumb pl-6">
+  <section aria-labelledby="hero">
     <h2 id="hero" class="text-base font-normal text-ash">{t("review.questHours")}</h2>
     <p class="numerals mt-1 text-6xl font-medium tracking-tight">{r.questTime.toHoursMinutes()}</p>
     <p class="mt-2 text-ash">
@@ -51,7 +49,7 @@
 
 <div class="mt-12 grid gap-10 lg:grid-cols-2">
   <section aria-labelledby="per-day">
-    <h2 id="per-day" class="mb-3 text-lg">{t("review.perDay")}</h2>
+    <h2 id="per-day" class="mb-3 text-base">{t("review.perDay")}</h2>
     <ColumnChart
       caption={t("review.perDay")}
       columns={r.perDay.map((d) => ({
@@ -66,7 +64,7 @@
 
   <section aria-labelledby="recent">
     <div class="mb-3 flex items-baseline justify-between gap-3">
-      <h2 id="recent" class="text-lg">{t("review.recent")}</h2>
+      <h2 id="recent" class="text-base">{t("review.recent")}</h2>
       <p class="numerals text-sm text-ash">{t("review.average", { value: r.fiveWeekAverage.toHoursMinutes() })}</p>
     </div>
     <ColumnChart
@@ -84,7 +82,7 @@
   </section>
 
   <section aria-labelledby="by-quest">
-    <h2 id="by-quest" class="mb-4 text-lg">{t("review.byQuest")}</h2>
+    <h2 id="by-quest" class="mb-4 text-base">{t("review.byQuest")}</h2>
     <BarList
       caption={t("review.byQuest")}
       empty={t("review.nothing")}
@@ -100,7 +98,7 @@
   </section>
 
   <section aria-labelledby="split">
-    <h2 id="split" class="mb-4 text-lg">{t("review.split")}</h2>
+    <h2 id="split" class="mb-4 text-base">{t("review.split")}</h2>
     <div class="flex h-4 w-full gap-[2px] overflow-hidden rounded-[4px]" role="img" aria-label={`${t("section.questWork")} ${r.questTime.toHoursMinutes()}, ${t("section.bonus")} ${r.bonusTime.toHoursMinutes()}`}>
       {#if !r.questTime.isZero()}<span class="h-full bg-plumb" style:width={`${questShare}%`}></span>{/if}
       {#if !r.bonusTime.isZero()}<span class="h-full flex-1" style:background={QuestColors.NEUTRAL}></span>{/if}
@@ -113,13 +111,15 @@
   </section>
 </div>
 
+</div>
+
 <section aria-labelledby="daily-goals" class="mt-14 border-t border-seam pt-8">
-  <h2 id="daily-goals" class="mb-1 text-xl">{t("review.daily.title")}</h2>
+  <h2 id="daily-goals" class="mb-1 text-lg">{t("review.daily.title")}</h2>
   <DailyGoalHistory rows={view.dailyHistory} weeks={ReviewView.HISTORY_WEEKS} />
 </section>
 
 <section aria-labelledby="not-done" class="mt-14 border-t border-seam pt-8">
-  <h2 id="not-done" class="text-xl">{t("review.notDone")}</h2>
+  <h2 id="not-done" class="text-lg">{t("review.notDone")}</h2>
   {#if r.avoidance.manualShare > 0}
     <p class="mt-2 text-sm text-ash">{t("review.manualShare", { percent: rt.i18n.percent(r.avoidance.manualShare) })}</p>
   {/if}
@@ -128,7 +128,7 @@
       <h3 class="mb-3 text-base text-ash">{t("review.belowTarget")}</h3>
       <ul class="flex flex-col gap-2 text-sm">
         {#each r.avoidance.questsBelowTarget as q (q.quest.id)}
-          <li class="flex justify-between gap-3"><span class="truncate">{q.quest.icon} {q.quest.title}</span><span class="numerals text-ash">{q.time.toHoursMinutes()} / {q.target.toHoursMinutes()}</span></li>
+          <li class="flex justify-between gap-3"><span class="truncate"><span aria-hidden="true" style:color={q.quest.color.value}>{q.quest.icon}</span> {q.quest.title}</span><span class="numerals text-ash">{q.time.toHoursMinutes()} / {q.target.toHoursMinutes()}</span></li>
         {:else}<li class="text-dim">{t("review.nothing")}</li>{/each}
       </ul>
     </div>

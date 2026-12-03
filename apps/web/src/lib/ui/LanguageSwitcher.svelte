@@ -28,7 +28,7 @@
   <span aria-hidden="true">{short(current)}</span>
 </button>
 
-<div id="language-menu" popover class="language-menu m-0 min-w-52 rounded-md border border-seam bg-raised p-1 text-sm text-bone shadow-xl">
+<div id="language-menu" popover class="language-menu menu-surface min-w-52 text-sm">
   <ul>
     {#each Locales.ALL as locale (locale)}
       <li>

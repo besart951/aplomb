@@ -55,7 +55,7 @@
             <tr>
               <td></td>
               {#each weekdays as day (day)}
-                <th scope="col" class="pb-1 text-xs font-normal text-dim">{t(`weekday.short.${day}`)}</th>
+                <th scope="col" class="w-8 pb-1 text-xs font-normal text-dim">{t(`weekday.short.${day}`)}</th>
               {/each}
             </tr>
           </thead>
@@ -99,6 +99,10 @@
   }
 
   .cell {
+    transition:
+      background-color var(--duration-base) ease,
+      border-color var(--duration-base) ease,
+      color var(--duration-base) ease;
     display: grid;
     place-items: center;
     inline-size: 2rem;

@@ -67,7 +67,7 @@
 <button
   type="button"
   popovertarget="help-menu"
-  class="fixed right-5 bottom-5 z-30 grid size-11 place-items-center rounded-full border border-seam bg-raised text-lg text-ash shadow-lg hover:text-bone"
+  class="grid size-8 place-items-center rounded-full text-sm text-ash hover:bg-raised hover:text-bone"
   style:anchor-name="--help"
   aria-label={t("help.open")}
   title={t("help.open")}
@@ -75,7 +75,7 @@
   ?
 </button>
 
-<div id="help-menu" popover class="help-menu m-0 w-60 rounded-md border border-seam bg-raised p-1 text-sm text-bone shadow-xl">
+<div id="help-menu" popover class="help-menu menu-surface w-60 text-sm">
   <p class="px-2 pt-1 pb-1 font-display text-ash">{t("help.title")}</p>
   <ul>
     <li><button type="button" class="menu-item" onclick={() => openForm(FeedbackKind.Feature)}>{t("help.feature")}</button></li>
@@ -162,9 +162,9 @@
 <style>
   .help-menu {
     position-anchor: --help;
-    position-area: block-start span-inline-start;
-    position-try-fallbacks: flip-block;
-    margin-block-end: 8px;
-    transform-origin: bottom right;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-inline;
+    margin-block-start: 6px;
+    transform-origin: top right;
   }
 </style>

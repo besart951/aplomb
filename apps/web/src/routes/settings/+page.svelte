@@ -48,9 +48,9 @@
 
     <fieldset class="text-sm">
       <legend class="mb-2">{t("theme.label")}</legend>
-      <div class="inline-flex rounded-md border border-seam p-0.5">
+      <div class="tab-track inline-flex gap-1 border-b border-seam">
         {#each [ThemeChoice.System, ThemeChoice.Light, ThemeChoice.Dark] as choice (choice)}
-          <label class="cursor-pointer rounded-sm px-3 py-1.5 text-ash has-checked:bg-raised has-checked:text-bone has-focus-visible:outline-2 has-focus-visible:outline-plumb">
+          <label class="cursor-pointer rounded-sm px-3 py-1.5 text-ash hover:text-bone has-checked:text-bone has-focus-visible:outline-2 has-focus-visible:outline-plumb">
             <input type="radio" name="theme" value={choice} checked={rt.theme.choice === choice} onchange={() => rt.theme.set(choice)} class="sr-only" />
             {choice === ThemeChoice.System
               ? t("theme.systemCurrent", {
@@ -72,7 +72,7 @@
             type="button"
             aria-pressed={settings.workdays.includes(day)}
             onclick={() => toggleDay(day)}
-            class="rounded-sm border border-seam px-3 py-1.5 aria-pressed:border-plumb aria-pressed:text-plumb"
+            class="rounded-sm border border-seam px-3 py-1.5 text-ash hover:text-bone aria-pressed:border-dim aria-pressed:bg-raised aria-pressed:text-bone"
           >
             {t(`weekday.short.${day}`)}
           </button>
